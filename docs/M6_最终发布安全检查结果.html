@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>最终发布安全检查结果</title>
+<style>
+body{margin:0;background:#f4f7fb;color:#172b4d;font-family:"Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding:28px}
+header{background:linear-gradient(135deg,#0f9960,#16a34a);color:#fff;padding:30px 34px;border-radius:14px;margin-bottom:22px}
+header h1{margin:0;font-size:25px} header p{margin:8px 0 0;font-size:14px;opacity:.94}
+section{background:#fff;border:1px solid #dbe4f0;border-radius:12px;padding:20px 26px;margin-bottom:18px}
+h2{font-size:19px;border-left:4px solid #0f9960;padding-left:10px;margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{border:1px solid #dbe4f0;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eaf7f0;white-space:nowrap}
+code{background:#eef3fb;color:#1d4ed8;padding:1px 5px;border-radius:4px;font-size:13px}
+.ok{color:#0f9960;font-weight:600}.warn{color:#b8860b;font-weight:600}
+.note{background:#fff8e6;border:1px solid #f5d98a;border-radius:8px;padding:10px 14px;font-size:14px}
+.big{font-size:24px;font-weight:600;color:#0f9960}
+ul,ol{padding-left:22px} li{margin:4px 0}
+.footer{font-size:12px;color:#7a869a;text-align:center;padding:10px}
+</style></head><body><div class="wrap">
+
+<header>
+<h1>AI 智能采购管理与风险评估系统 · 最终发布安全检查结果</h1>
+<p>检查时间：2026-12-15　范围：项目根目录全部待发布文件　性质：发布前最后一道安全闸门</p>
+<p>结果：<strong>通过，发布就绪</strong>　未执行 git push · 未创建公开仓库 · 未安装依赖 · 未购买 API · 未改 ForgeFlow 上游</p>
+</header>
+
+<section>
+<h2>总览</h2>
+<p class="big">6 项检查全部完成 · 119 个待发布文件 · 0 项敏感发现</p>
+<p>本次不增加任何业务功能，只做发布前的安全与一致性收尾。共修复 3 类问题：补充 .gitignore 排除规则、清理 13 处本机绝对路径、修正仓库技术表述与来源声明指向。</p>
+<p class="note">最终修正：本报告第二部分统计表中的总数已由 118 统一修正为 119、docs 目录数由 22 修正为 23，现与发布文件清单及安全扫描结果完全一致（三方均为 119）。</p></section>
+
+<section>
+<h2>1. .gitignore 排除规则（已补充）</h2>
+<p>在原有规则基础上新增用户指定的全部排除项：</p>
+<table>
+<tr><th>新增规则</th><th>用途</th></tr>
+<tr><td><code>.env</code>、<code>.env.*</code>、<code>*.env</code></td><td>环境变量文件，防止泄露密钥（<code>!.env.example</code> 例外，仅占位符）</td></tr>
+<tr><td><code>*.log</code></td><td>日志文件</td></tr>
+<tr><td><code>tmp/</code>、<code>temp/</code></td><td>临时目录</td></tr>
+<tr><td><code>*.db-wal</code>、<code>*.db-shm</code></td><td>SQLite 预写日志与共享内存文件</td></tr>
+<tr><td>原有保留</td><td><code>ForgeFlow/</code>、<code>data/*.db</code>、缓存、<code>.workbuddy/memory/</code> 等</td></tr>
+</table>
+</section>
+
+<section>
+<h2>2. 发布文件清单（已重新生成）</h2>
+<p>用与 <code>scripts/security_scan.py</code> <strong>同一套 ignore 判定</strong>重新计算，清单数量与安全扫描的 <code>scanned_files</code> 完全一致，均为 <strong class="ok">119 个文件</strong>。</p>
+<table>
+<tr><th>目录</th><th>文件数</th><th>目录</th><th>文件数</th></tr>
+<tr><td>(root)</td><td>6</td><td>docs</td><td>23</td></tr>
+<tr><td>.workbuddy</td><td>1</td><td>knowledge_base</td><td>4</td></tr>
+<tr><td>config</td><td>1</td><td>prompts</td><td>4</td></tr>
+<tr><td>data</td><td>12</td><td>runs</td><td>48</td></tr>
+<tr><td>scripts</td><td>9</td><td>src</td><td>8</td></tr>
+<tr><td>tests</td><td>3</td><td><strong>合计</strong></td><td><strong>119</strong></td></tr>
+</table>
+<p>M6 新增文档（发布清单、发布指南、最终验收报告、安全扫描脚本及其结果）均已纳入统计。逐文件明细见 <code>docs/GitHub_发布文件清单.md</code>。</p>
+</section>
+
+<section>
+<h2>3. 仓库技术表述（已修正，不夸大）</h2>
+<p>将仓库描述从「基于多智能体工作流」改为 <strong>「基于 AI 多角色协作工作流」</strong>，避免把 Prompt 角色分工夸大为多 Agent 系统。</p>
+<p>全库复查："多智能体 / 多 Agent" 相关表述中，正值描述已全部消除；其余均是否定式声明（如"不是独立多 Agent""不能自动编排完整十步"），属于诚实的边界说明，予以保留。</p>
+</section>
+
+<section>
+<h2>4. 全量敏感信息扫描（通过）</h2>
+<p>新增 <code>scripts/security_scan.py</code> 专用扫描器，对 119 个待发布文件逐项检查五个维度，结果写入 <code>runs/m6/security_scan_result.json</code>。</p>
+<table>
+<tr><th>维度</th><th>结果</th></tr>
+<tr><td>个人信息（真实邮箱/手机/身份证）</td><td class="ok">0 项（邮箱均为 *.example 虚构）</td></tr>
+<tr><td>账号信息（用户名/密码）</td><td class="ok">0 项</td></tr>
+<tr><td>API Key / Token / Secret</td><td class="ok">0 项</td></tr>
+<tr><td>本地绝对路径</td><td class="ok">0 项（已清理 13 处）</td></tr>
+<tr><td>WorkBuddy 内部数据</td><td class="ok">0 项（排除规则本身属误报，已豁免）</td></tr>
+</table>
+<div class="note">过程说明：首轮扫描报出 18 项，经甄别分为两类——① 本机绝对路径 13 处（历史阶段报告、二次开发方案、发布指南），已全部替换为"项目根目录"等相对描述；② 排除规则/扫描脚本/扫描结果里出现的 <code>.workbuddy/memory</code> 属于规则声明本身（非泄露），已加入扫描器例外。修复后复扫 119 文件 0 发现。</div>
+</section>
+
+<section>
+<h2>5. 开源来源声明一致性（一致）</h2>
+<table>
+<tr><th>要素</th><th>LICENSE</th><th>ATTRIBUTION.md</th><th>README</th></tr>
+<tr><td>上游项目 ForgeFlow</td><td class="ok">有</td><td class="ok">有</td><td class="ok">有</td></tr>
+<tr><td>作者 JayleeBot</td><td class="ok">有</td><td class="ok">有</td><td class="ok">有</td></tr>
+<tr><td>MIT License</td><td class="ok">有</td><td class="ok">有</td><td class="ok">有</td></tr>
+<tr><td>Copyright 2026</td><td class="ok">有</td><td class="ok">有</td><td class="ok">有</td></tr>
+<tr><td>仓库链接</td><td class="ok">有</td><td class="ok">有</td><td class="ok">有</td></tr>
+<tr><td>参考提交 3f0a865</td><td class="ok">有</td><td class="ok">有</td><td>—</td></tr>
+</table>
+<p>另修正一处指向问题：ATTRIBUTION.md 原写"许可证见 <code>ForgeFlow/LICENSE</code>"，但该目录被 gitignore 排除，发布后不存在；已改为"根目录 LICENSE 已含上游 MIT 全文"。</p>
+</section>
+
+<section>
+<h2>6. 最终结论与待确认事项</h2>
+<p class="big">发布就绪 · 等待用户最终确认</p>
+<ul>
+<li>本阶段<strong>未执行</strong> <code>git init</code> / <code>add</code> / <code>commit</code> / <code>push</code>，根目录仍无 <code>.git</code>。</li>
+<li><strong>未创建</strong>或公开任何远程仓库。</li>
+<li><strong>未安装</strong>依赖、<strong>未购买/调用</strong> API、<strong>未修改</strong> ForgeFlow 上游源码。</li>
+<li>技术边界保持真实：四角色为 Prompt 分工、非独立多 Agent；审核为模拟；测试准确率按真实口径标注。</li>
+</ul>
+<p>用户确认后，按 <code>docs/GitHub_发布操作指南.md</code> 执行发布；届时先列出实际 <code>git status</code> 待传文件再次核对，确认无 ForgeFlow 目录后再提交推送。</p>
+</section>
+
+<div class="footer">本结果基于 scripts/security_scan.py 的真实运行（119 文件 0 发现）与人工复核生成。所有操作仅在项目根目录内完成，未触碰 ForgeFlow 上游内容。</div>
+
+</div></body></html>

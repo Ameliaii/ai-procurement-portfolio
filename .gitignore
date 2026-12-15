@@ -1,0 +1,53 @@
+# ============================================================
+# GitHub 发布忽略清单（M6 最终验收）
+# 原则：只发布本项目二次开发成果，不上传 ForgeFlow 上游完整克隆。
+# ============================================================
+
+# 1) ForgeFlow 上游完整克隆（126 个文件，只读参考，禁止上传）
+#    来源、MIT 版权与许可声明已写入 docs/ATTRIBUTION.md 与根目录 LICENSE。
+ForgeFlow/
+
+# 2) Git 与 IDE 自身
+.git/
+.idea/
+.vscode/
+
+# 3) Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 4) 环境变量与密钥文件（发布前强制排除，防止 API Key / Token 泄露）
+.env
+.env.*
+*.env
+!.env.example
+
+# 5) 本地数据库及其临时/日志文件（二进制，可由 data/mock + scripts 重建，不上传）
+data/*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# 6) 日志文件
+*.log
+
+# 7) 临时目录与文件
+tmp/
+temp/
+*.tmp
+*.swp
+*.bak
+
+# 8) WorkBuddy 内部记忆与临时文件（注意：保留 .workbuddy/skills/ 下的 SKILL.md 交付物）
+.workbuddy/memory/
+.workbuddy/tmp/
+
+# 9) 操作系统临时文件
+.DS_Store
+Thumbs.db
+
+# 说明：runs/ 下的 JSON 运行结果是交付物（含真实证据与失败记录），全部保留上传。
+# 说明：!.env.example 保留示例文件（仅占位符、不含真实密钥）以便他人了解配置项；本项目实际不使用它。

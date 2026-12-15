@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ForgeFlow 第二阶段：工作空间、源码分析与 PRD</title>
+<style>
+  :root{--bg:#f7f8fa;--card:#fff;--ink:#1f2329;--muted:#646a73;--line:#e5e6eb;--accent:#2563eb;--soft:#eff4ff;--good:#0f9960;--bad:#d93026;--warn:#b8860b;--chip:#f2f3f5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+  .wrap{max-width:1040px;margin:0 auto;padding:30px 22px 60px}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:16px;padding:28px 32px;margin-bottom:22px}
+  header h1{margin:0 0 8px;font-size:25px}
+  header p{margin:4px 0;opacity:.93}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:18px}
+  h2{font-size:19px;margin:0 0 12px;padding-bottom:9px;border-bottom:2px solid var(--soft)}
+  h3{font-size:16px;margin:16px 0 6px}
+  p{margin:8px 0}
+  code{background:var(--chip);padding:1px 6px;border-radius:5px;font-size:13px;font-family:Consolas,Monaco,monospace}
+  pre{background:#f5f7fa;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font-size:13px;line-height:1.55}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f5f7fa;font-weight:600}
+  .ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}.mid{color:var(--warn);font-weight:600}
+  .note{background:#fffbe8;border:1px solid #f5d98a;border-radius:8px;padding:11px 13px;margin:11px 0}
+  .muted{color:var(--muted);font-size:13px}
+  ul,ol{margin:8px 0 8px 20px;padding:0}li{margin:5px 0}
+  .ask{background:#eff4ff;border:1px solid #b5d4f4;border-radius:10px;padding:14px 16px;margin-top:10px}
+  .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>第二阶段：工作空间、源码分析与 PRD</h1>
+  <p>项目：AI 智能采购管理与风险评估系统（AI Procurement Management Agent）</p>
+  <p>状态：已完成工作空间创建、仓库克隆、源码分析、PRD 与二次开发方案；<strong>未安装依赖、未运行项目代码、未购买 API</strong></p>
+  <p class="meta">日期：2026-12-15　工作空间：项目根目录</p>
+</header>
+
+<section>
+  <h2>1. 本次做了什么（每一步的目的与结果）</h2>
+  <table>
+    <tr><th>步骤</th><th>目的</th><th>结果</th></tr>
+    <tr><td>检查 D 盘</td><td>确认有足够空间放代码、数据和以后的虚拟环境</td><td>D 盘可用，剩余约 537 GB，满足</td></tr>
+    <tr><td>创建工作空间目录</td><td>把上游代码、你的代码、模拟数据、报告分开管理</td><td><code>项目根目录\</code> 已创建，含 ForgeFlow、src、data、runs、docs、.workbuddy 等子目录</td></tr>
+    <tr><td>克隆仓库</td><td>拿到原项目源码作为只读参考</td><td>已克隆到 <code>ForgeFlow\</code>，来源 origin 正确，最新提交 <code>3f0a865</code>（2026-10-11）</td></tr>
+    <tr><td>路径修正</td><td>确保代码真的在 D 盘</td><td>第一次用 <code>/d/...</code> 被 Windows Git 解释成 C:\d\...，已清理误建副本并用 Windows 路径重新克隆到 D 盘</td></tr>
+    <tr><td>阅读源码</td><td>看清模块边界，再设计我们自己的结构</td><td>已读 README、AGENTS.md、models/parser/store/processor 等核心文件</td></tr>
+    <tr><td>编写文档</td><td>把「要做什么、怎么做」固定下来</td><td>已生成 PRD、二次开发方案、来源与许可证说明</td></tr>
+  </table>
+  <p class="muted">说明：本次只下载和阅读代码，没有执行 <code>pip install</code>、<code>npm install</code>，也没有运行 ForgeFlow 的任何命令。</p>
+</section>
+
+<section>
+  <h2>2. 工作空间现状</h2>
+  <pre>项目根目录\
+├─ ForgeFlow\                  ← 上游克隆（只读参考，含原 MIT LICENSE）
+├─ src\                        ← 你的二次开发代码（目前为空，等 M2）
+├─ data\mock\                  ← 模拟采购数据（目前为空，等 M1）
+├─ data\eval\                  ← Bad Case（目前为空，等 M5）
+├─ runs\                       ← 每步 JSON 产物与报告（目前为空）
+├─ docs\                       ← PRD / 二次开发方案 / ATTRIBUTION / 本报告
+└─ .workbuddy\skills\ai-procurement\scripts\   ← Skill 目录（骨架已建，内容等 M3）</pre>
+  <p>这样分目录的目的：上游代码不动，你的代码独立；每一步产物都能单独查看，适合学习和调试。</p>
+</section>
+
+<section>
+  <h2>3. 源码结构分析（初学者版）</h2>
+
+  <h3>3.1 核心模块</h3>
+  <table>
+    <tr><th>文件</th><th>作用（用大白话说）</th></tr>
+    <tr><td><code>models.py</code></td><td>定义「邮件长什么样」的数据结构：message_id、thread_id、主题、发件人、正文等。</td></tr>
+    <tr><td><code>parser.py</code></td><td>读取 <code>.eml</code> 文件，拆出主题/发件人/正文，并去掉引用历史邮件和签名。</td></tr>
+    <tr><td><code>store.py</code></td><td>管理 SQLite 数据库，有三张表：interactions（邮件）、rfqs（询价单）、supplier_quotes（供应商报价）。</td></tr>
+    <tr><td><code>agent.py</code></td><td>真正调模型的地方：<code>process_thread</code> 做抽取，<code>decide_response</code> 做行动决策。</td></tr>
+    <tr><td><code>processor.py</code></td><td>把上面几步串起来：解析 → 抽取 → 决策 → 存库。</td></tr>
+    <tr><td><code>cli.py</code></td><td>命令行入口：<code>sync-local</code>、<code>process</code>、<code>dashboard</code>、<code>eval</code> 等。</td></tr>
+    <tr><td><code>evals.py</code></td><td>评测脚本。注意：它调用真实 API，会产生费用。</td></tr>
+    <tr><td><code>server.py</code> / <code>next-ui/</code></td><td>本地 API 与 Next.js 前端看板。我们不用这套前端。</td></tr>
+  </table>
+
+  <h3>3.2 数据与代理流程</h3>
+  <p>原项目流程：邮件 → 解析入库 → 抽取 Agent（分类 + RFQ 字段 + 报价事实）→ 行动 Agent（追问/标记/待复核）→ 生成草稿 → 写回 SQLite 并展示。每个线程会触发 2 次模型调用，这也是它必须付费的原因。</p>
+
+  <h3>3.3 样例数据核实</h3>
+  <p><code>data/sample_emails/</code> 实际是 <strong>39 封</strong> <code>.eml</code>（第一阶段报告按远程列表写成 40，本次以本地克隆为准更正）；<code>data/sample_inbox/</code> 有 3 封可直接用于本地流程；<code>data/eval_cases/eval_cases.json</code> 有 38 个评测用例。</p>
+</section>
+
+<section>
+  <h2>4. 二次开发方案要点</h2>
+  <p>核心思路：<strong>WorkBuddy Skill 当大脑，Python 标准库当手</strong>。</p>
+  <ul>
+    <li>大脑：SKILL.md 驱动 WorkBuddy 内置模型做中文需求解析、报价抽取、风险识别、报告初稿。</li>
+    <li>手：Python 只用标准库做 <code>.eml</code> 解析、SQLite 存储、比价算分、风险阈值、静态 HTML 报告与看板。</li>
+    <li>不复制原项目的 Anthropic 调用链；不安装任何包；不跑 Next.js。</li>
+    <li>每一步结果写进 <code>runs/</code>，你都能打开检查、手动修改、重跑下一步。</li>
+  </ul>
+  <p>与 ForgeFlow 的模块对照、目录结构、技术决策、分阶段计划，都已写入 <code>docs/二次开发方案.md</code>。</p>
+</section>
+
+<section>
+  <h2>5. PRD 摘要</h2>
+  <p>PRD 已写入 <code>docs/PRD.md</code>，包含 8 项功能需求：</p>
+  <ol>
+    <li>采购需求分析（中文 → 结构化字段）</li>
+    <li>供应商报价信息提取（verbatim-or-null，不编造）</li>
+    <li>多供应商报价对比（同物料同数量档对齐）</li>
+    <li>供应商评分与推荐（确定性权重，可解释）</li>
+    <li>采购风险识别（7 类 Bad Case）</li>
+    <li>采购报告自动生成（Markdown + HTML）</li>
+    <li>可视化管理 Dashboard（静态 HTML，无外部图表库）</li>
+    <li>人工审核与确认（系统只给建议，人做最终决定）</li>
+  </ol>
+  <p>还定义了状态流、数据模型、非功能需求、验收指标和 M0–M5 里程碑。</p>
+</section>
+
+<section>
+  <h2>6. 来源与许可证</h2>
+  <p>已创建 <code>docs/ATTRIBUTION.md</code>，保留 ForgeFlow 的 MIT 原文、作者 JayleeBot、仓库链接和本次参考的提交号。上游 <code>ForgeFlow/LICENSE</code> 保持原样。后续所有二次开发文件都会遵守这一来源说明。</p>
+</section>
+
+<section>
+  <h2>7. 等待你确认的下一步</h2>
+  <div class="ask">
+    <p>我建议下一阶段进入 <strong>M1：中文模拟数据 + 提示词模板</strong>。具体会做：</p>
+    <ol>
+      <li>在 <code>data/mock/</code> 写 1 份中文采购需求和 3 家供应商的模拟报价（纯文本 / 简化 <code>.eml</code>，全部虚构）。</li>
+      <li>在 <code>prompts/</code> 写 4 个中文提示词模板：需求抽取、报价抽取、风险识别、报告写作。</li>
+      <li>不写代码、不安装依赖、不调用任何 API。</li>
+    </ol>
+    <p>你确认后我再开始 M1；如果你希望先调整 PRD 功能范围或目录结构，也可以直接告诉我。</p>
+  </div>
+</section>
+
+<div class="footer">第二阶段完成。本次只创建了目录、克隆了仓库、阅读了源码并编写文档；未安装依赖、未运行项目代码、未购买 API。</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "version": "M6-final-v1.0",
+  "scanned_files": 127,
+  "findings_count": 0,
+  "passed": true,
+  "checks": [
+    {
+      "dimension": "个人信息（邮箱/手机/身份证）",
+      "patterns": [
+        "真实邮箱(排除*.example)",
+        "手机号",
+        "身份证号"
+      ]
+    },
+    {
+      "dimension": "账号信息（用户名/密码）",
+      "patterns": [
+        "账号赋值模式"
+      ]
+    },
+    {
+      "dimension": "API Key / Token / Secret",
+      "patterns": [
+        "sk-/AKIA/ghp_",
+        "密钥赋值模式"
+      ]
+    },
+    {
+      "dimension": "本地绝对路径",
+      "patterns": [
+        "C:\\ / D:\\ / /Users / /home"
+      ]
+    },
+    {
+      "dimension": "WorkBuddy 内部数据",
+      "patterns": [
+        "会话ID/内部记忆路径"
+      ]
+    }
+  ],
+  "findings": [],
+  "note": "虚构的 *.example 邮箱与明确标注「虚构」的模拟数据为允许例外，不计入发现。"
+}

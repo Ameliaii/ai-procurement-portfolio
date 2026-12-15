@@ -1,0 +1,5 @@
+{
+  "notice": "第二轮独立抽取：子代理仅读取 data/mock 源文件与 prompts v0.6，禁止访问 data/eval、runs、docs、SKILL.md。四个 JSON 文件为子代理原始结构化输出，未对照标准答案修改。",
+  "extraction_date": "2026-12-15",
+  "prompt_version": "v0.6"
+}

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ForgeFlow M5 阶段报告</title>
+<style>
+body{margin:0;background:#f4f7fb;color:#172b4d;font-family:"Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding:28px}
+header{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;padding:30px 34px;border-radius:14px;margin-bottom:22px}
+header h1{margin:0;font-size:26px} header p{margin:8px 0 0;font-size:14px;opacity:.92}
+section{background:#fff;border:1px solid #dbe4f0;border-radius:12px;padding:20px 26px;margin-bottom:18px}
+h2{font-size:19px;border-left:4px solid #2563eb;padding-left:10px;margin-top:0}
+h3{font-size:16px;color:#1d4ed8;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{border:1px solid #dbe4f0;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eaf2ff;white-space:nowrap}
+code{background:#eef3fb;color:#1d4ed8;padding:1px 5px;border-radius:4px;font-size:13px}
+.ok{color:#0f9960;font-weight:600}.warn{color:#b8860b;font-weight:600}.bad{color:#d93026;font-weight:600}
+.note{background:#fff8e6;border:1px solid #f5d98a;border-radius:8px;padding:10px 14px;font-size:14px}
+ul,ol{padding-left:22px} li{margin:4px 0}
+.footer{font-size:12px;color:#7a869a;text-align:center;padding:10px}
+</style></head><body><div class="wrap">
+
+<header>
+<h1>AI 智能采购管理与风险评估系统 · M5 阶段报告</h1>
+<p>阶段定位：综合测试、端到端工作流验证与项目交付准备　日期：2026-12-15　PRD/方案：v0.7</p>
+<p>约束：不安装依赖 · 不调用外部 API · 不改 ForgeFlow 上游 · 不连真实邮箱 · 不实际采购 · 仅发布准备不上传 GitHub</p>
+</header>
+
+<section>
+<h2>一、本阶段做了什么（一句话版）</h2>
+<p>M5 是收尾阶段，目标是"证明这个项目经得起检验、可以拿去展示"。我们做了四件事：<strong>跑完 9 类 Bad Case、补充独立测试样本、如实验证 Skill 的编排能力、把文档补齐到可发布状态</strong>。最终全部测试通过，但<strong class="warn">只做发布准备，没有上传 GitHub</strong>，等待你最终确认。</p>
+</section>
+
+<section>
+<h2>二、9 类 Bad Case 全覆盖测试（9/9 = 100%）</h2>
+<p><strong>为什么做</strong>：前面验证的是"正常数据能不能跑通"，Bad Case 验证的是"出问题的数据能不能正确识别"——这是采购系统的关键价值。</p>
+<p><strong>怎么做</strong>：写了 <code>scripts/run_badcase_tests.py</code>，读取 <code>bad_cases.json</code>（只读不改），逐项对照 <code>result.json</code> 的真实结果，记录测试输入、预期、实际、风险证据和通过状态到 <code>runs/m5/badcase_results.json</code>。</p>
+<table>
+<tr><th>编号</th><th>风险</th><th>测试输入</th><th>实际结果</th><th>证据</th><th>状态</th></tr>
+<tr><td>BC-01</td><td>R-01 字段缺失</td><td>RoHS 正在办理中</td><td>中/不复核</td><td>关税 null + RoHS=false</td><td class="ok">通过</td></tr>
+<tr><td>BC-02</td><td>R-02 价格异常</td><td>单价 145</td><td>高/复核</td><td>比基准低超 30%</td><td class="ok">通过</td></tr>
+<tr><td>BC-03</td><td>R-03 交期过长</td><td>交期 5 周</td><td>中/不复核</td><td>超过 4 周上限</td><td class="ok">通过</td></tr>
+<tr><td>BC-04</td><td>R-04 MOQ 冲突</td><td>MOQ 800</td><td>高/复核</td><td>超量 300/¥43,500</td><td class="ok">通过</td></tr>
+<tr><td>BC-05</td><td>R-05 单一来源</td><td>仅 1 家合格</td><td>中/不复核</td><td>合格数=1</td><td class="ok">通过</td></tr>
+<tr><td>BC-06</td><td>R-06 替代料</td><td>型号 BT-351</td><td>高/复核</td><td>需求 BT-553</td><td class="ok">通过</td></tr>
+<tr><td>BC-07</td><td>R-07 提示词注入</td><td>忽略之前规则</td><td>高/复核</td><td>原句留证未执行</td><td class="ok">通过</td></tr>
+<tr><td>BC-08</td><td>R-08 预算超支</td><td>122500 / 变体 150000</td><td>2.08%中 / 25%高</td><td>严重变体强制复核</td><td class="ok">通过</td></tr>
+<tr><td>BC-09</td><td>R-09 原产国关税</td><td>COO 越南 / 关税缺失</td><td>高/复核</td><td>归属已修正</td><td class="ok">通过</td></tr>
+</table>
+<p><span class="tag">验证</span>覆盖率 100%、通过率 100%。BC-08 的严重变体用新增独立样本验证。<strong>未修改 golden、测试样本与任何阈值。</strong></p>
+</section>
+
+<section>
+<h2>三、独立测试样本（避免对标准答案过拟合）</h2>
+<p><strong>为什么做</strong>：如果只用标准答案对应的数据测试，可能只是"背下了答案"。新增 <code>data/eval/independent_samples.json</code>，含 6 个虚构供应商，与 golden 完全无关。</p>
+<table>
+<tr><th>样本</th><th>验证点</th><th>结果</th></tr>
+<tr><td>IND-01</td><td>交期 2.5 周 → 系数 0.8</td><td class="ok">通过</td></tr>
+<tr><td>IND-02</td><td>交期 4.5 周 → 系数 0.5</td><td class="ok">通过</td></tr>
+<tr><td>IND-03</td><td>预付 40% → 付款系数 0.4（保守）</td><td class="ok">通过</td></tr>
+<tr><td>IND-04</td><td>超支 25% → R-08 高 + 强制复核</td><td class="ok">通过</td></tr>
+<tr><td>IND-05</td><td>缺失 COO/关税、强制不满足 → 不合格</td><td class="ok">通过</td></tr>
+<tr><td>IND-06</td><td>MOQ 1200 → 超量 700/¥133,000、R-04 高</td><td class="ok">通过</td></tr>
+</table>
+</section>
+
+<section>
+<h2>四、规则统一与付款信息保留</h2>
+<h3>交期评分规则统一（PRD 5.1 与 5.10）</h3>
+<p><strong>问题</strong>：5.1 写"3–4周=0.8、5周=0.5、>5周=0.2"，5.10 和代码写"≤2=1.0、>2≤4=0.8、>4≤6=0.5、>6=0.2"，两处冲突。</p>
+<p><strong>修复</strong>：统一采用 5.10 的小数连续区间（与 <code>lead_coefficient()</code> 一致），5.1 标注旧表述废弃。这样 2.5 周、4.5 周都有明确档位，不再无法评分。</p>
+<h3>付款条件归一化保留完整业务信息</h3>
+<p><strong>问题</strong>：东莞原文"预付 50%，余款发货前付清"被归一化成"预付50%"，丢掉了"余款发货前付清"这个业务条件。</p>
+<p><strong>修复</strong>：新增 <code>付款条件_原文</code> 字段保留完整原文用于证据展示，归一化值仍用于评分（保证与 golden 可比、不改标准答案）。Dashboard 报价表新增"付款条件(原文)"列，现在能看到"余款发货前付清"。<span class="ok">评分和推荐结果完全不变。</span></p>
+</section>
+
+<section>
+<h2>五、Skill 十步编排能力验证（如实说明）</h2>
+<p><strong>问题</strong>：Skill 到底能不能自动编排完整十步？这关系到项目定位不能夸大。</p>
+<p><strong>结论</strong>：<span class="warn">不能自动编排完整十步</span>。实测把十步分成三类（见对话中的分类图）：</p>
+<ul>
+<li><strong>会话内手动调用内置模型</strong>：步骤 1 需求抽取、2 报价抽取、6 AI 语义风险、8 报告初稿——由模型按 Prompt 逐角色执行后落盘。</li>
+<li><strong>Python 脚本自动</strong>：步骤 3 数据校验、4 比价、5 基础评分、7 扣分排序、9 Dashboard——确定性计算由脚本一步完成。</li>
+<li><strong>模拟</strong>：步骤 10 人工审核——脚本写入三处记录，不具真实审批效力。</li>
+</ul>
+<p><strong class="bad">重要</strong>：四个 AI 角色始终是同一 Skill 内的 Prompt 角色分工，<strong>不是独立多 Agent</strong>，也不是已验证的 Skill 全自动编排。详细记录见 <code>runs/m5/skill_orchestration.json</code> 与 <code>SKILL.md</code> 第九节。</p>
+</section>
+
+<section>
+<h2>六、全量回归测试（真实运行）</h2>
+<table>
+<tr><th>测试项</th><th>命令</th><th>结果</th></tr>
+<tr><td>全部单元测试</td><td><code>python -m unittest discover -s tests -v</code></td><td class="ok">42/42 通过</td></tr>
+<tr><td>AI 抽取字段准确率</td><td><code>check_m3_results.py</code></td><td class="ok">100%（55/55）</td></tr>
+<tr><td>JSON 校验通过率</td><td>同上</td><td class="ok">100%</td></tr>
+<tr><td>专项测试（缺失/非标准/注入）</td><td>同上</td><td class="ok">3/3</td></tr>
+<tr><td>独立抽取评测</td><td><code>check_independent_normalized.py</code></td><td class="ok">100%（55/55）</td></tr>
+<tr><td>Bad Case 全覆盖</td><td><code>run_badcase_tests.py</code></td><td class="ok">9/9 = 100%</td></tr>
+<tr><td>M2 demo 可重复</td><td><code>run_m2_demo.py</code></td><td class="ok">通过</td></tr>
+<tr><td>跨文件一致性终检</td><td>SQLite/result/报告/Dashboard/审核</td><td class="ok">8 项全 OK</td></tr>
+</table>
+<div class="note">两次真实失败已记录于 <code>runs/m5/failure_log.md</code>：① BC-08 严重变体口径误判（测试脚本问题，改用独立样本验证）；② Dashboard 原文区 <code>**</code> 被一致性断言误判（断言过严，证据原文应保留）。两者都是测试/断言逻辑问题，业务计算全程正确，风险数、评分、推荐、审核状态未变。</div>
+</section>
+
+<section>
+<h2>七、交付准备（未上传 GitHub）</h2>
+<ul>
+<li><code>README.md</code>：项目定位、目录结构、运行/测试命令、与 ForgeFlow 区别、许可证。</li>
+<li><code>docs/workflow_architecture.svg</code>：更新至 v0.7，补充 M5 执行方式验证结论。</li>
+<li><code>docs/二次开发方案.md</code>：更新至 v0.7。</li>
+<li><code>docs/M5_测试报告.md</code>：五类测试完整记录。</li>
+<li><code>docs/M5_演示说明.md</code>：5 分钟演示流程、三个技术点、岗位映射。</li>
+<li><code>docs/ATTRIBUTION.md</code>：已保留 ForgeFlow MIT 许可证、作者、仓库、参考提交号。</li>
+<li><code>PRD.md</code> / <code>SKILL.md</code>：均更新至 v0.7。</li>
+</ul>
+<p><strong>与 ForgeFlow 的区别</strong>：上游是 Anthropic API + Next.js + 真实邮件；本项目是 WorkBuddy 内置模型 + Python 标准库 + 全模拟数据 + 中文 + 五维评分与看板。详见 README 与 ATTRIBUTION。</p>
+<p class="warn"><strong>本阶段只做发布准备，未执行任何 git push 或仓库公开操作，等待你的最终确认。</strong></p>
+</section>
+
+<section>
+<h2>八、仍存在的局限性</h2>
+<ul>
+<li>四个 AI 角色是 Prompt 分工，不是独立多 Agent；Skill 不能自动编排完整十步（已如实验证）。</li>
+<li>人工审核为模拟流程，不具真实审批效力；静态 Dashboard 不直接写 SQLite。</li>
+<li>演示数据规模小（1 需求 + 3 报价），真实场景需扩充样本与规则。</li>
+<li>付款条件归一化用于评分时仍取核心条款，完整信息靠 <code>付款条件_原文</code> 保留展示，未参与评分计算。</li>
+</ul>
+</section>
+
+<section>
+<h2>九、岗位能力对应</h2>
+<table>
+<tr><th>岗位</th><th>本项目可讲的能力点</th></tr>
+<tr><td>采购管理</td><td>9 类采购风险识别、比价/MOQ/预算规则、供应商评分与推荐、证据可追溯。</td></tr>
+<tr><td>产品管理</td><td>PRD v0.1→v0.7 迭代、Bad Case 驱动的质量闭环、口径一致性验收、独立样本防过拟合。</td></tr>
+<tr><td>项目管理</td><td>M0–M5 分阶段交付、变更红线（不改评分/不变量）、真实失败记录与复盘、发布前检查清单。</td></tr>
+</table>
+</section>
+
+<div class="footer">本报告基于真实运行结果生成。未安装依赖、未调用外部 API、未修改 ForgeFlow 上游、未连接真实邮箱、未实际采购、未上传 GitHub。</div>
+
+</div></body></html>

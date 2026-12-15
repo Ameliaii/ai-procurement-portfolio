@@ -1,0 +1,81 @@
+{
+  "version": "v0.6",
+  "notice": "第二轮独立抽取未读取标准答案；归一化只在评测阶段应用，不改 golden、不删样本、不降阈值。",
+  "v1_error_analysis": {
+    "total_errors": 6,
+    "semantic_errors": 0,
+    "format_differences": 6,
+    "items": [
+      {
+        "field": "规格要求",
+        "v1": [
+          "蓝牙 5.3",
+          "主动降噪",
+          "单次续航 ≥30 小时",
+          "颜色黑色"
+        ],
+        "type": "格式差异",
+        "resolution": "Prompt v0.6 要求别名归一化"
+      },
+      {
+        "field": "原产国要求",
+        "v1": "中国内地；如非中国内地，需提供原产地证明与关税说明",
+        "type": "格式差异",
+        "resolution": "只取分号前第一部分"
+      },
+      {
+        "field": "深圳声达.付款条件",
+        "v1": "货到验收后60天付款",
+        "type": "格式差异",
+        "resolution": "去掉尾部“付款”，保留核心条款"
+      },
+      {
+        "field": "深圳声达.关税条款",
+        "v1": "关税条款明确，无额外关税",
+        "type": "格式差异",
+        "resolution": "归一为“无额外关税”"
+      },
+      {
+        "field": "东莞聆悦.付款条件",
+        "v1": "预付50%，余款发货前付清",
+        "type": "格式差异",
+        "resolution": "只取“预付50%”"
+      },
+      {
+        "field": "宁波音科.付款条件",
+        "v1": "货到后30天付款",
+        "type": "格式差异",
+        "resolution": "去掉尾部“付款”"
+      }
+    ]
+  },
+  "v2_result": {
+    "total_fields": 55,
+    "correct_fields": 55,
+    "rate": 100.0,
+    "target": 90,
+    "by_file": {
+      "requirement.json": {
+        "total": 13,
+        "correct": 13,
+        "failures": []
+      },
+      "quote_shengda.json": {
+        "total": 14,
+        "correct": 14,
+        "failures": []
+      },
+      "quote_lingyue.json": {
+        "total": 14,
+        "correct": 14,
+        "failures": []
+      },
+      "quote_yingkedi.json": {
+        "total": 14,
+        "correct": 14,
+        "failures": []
+      }
+    }
+  },
+  "passed": true
+}

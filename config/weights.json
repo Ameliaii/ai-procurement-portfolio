@@ -1,0 +1,16 @@
+{
+  "version": "v0.5",
+  "weights": {
+    "成本": 35,
+    "质量": 25,
+    "交付": 20,
+    "付款": 10,
+    "资质": 10
+  },
+  "rules": {
+    "score_min": 0,
+    "score_max": 100,
+    "prepayment_threshold": 30,
+    "budget_severe_overrun": 20
+  }
+}

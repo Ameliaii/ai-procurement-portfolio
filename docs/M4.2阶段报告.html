@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ForgeFlow M4.2 阶段报告</title>
+<style>
+body{margin:0;background:#f4f7fb;color:#172b4d;font-family:"Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding:28px}
+header{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;padding:30px 34px;border-radius:14px;margin-bottom:22px}
+header h1{margin:0;font-size:26px} header p{margin:8px 0 0;font-size:14px;opacity:.92}
+section{background:#fff;border:1px solid #dbe4f0;border-radius:12px;padding:20px 26px;margin-bottom:18px}
+h2{font-size:19px;border-left:4px solid #2563eb;padding-left:10px;margin-top:0}
+h3{font-size:16px;color:#1d4ed8;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{border:1px solid #dbe4f0;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eaf2ff;white-space:nowrap}
+code{background:#eef3fb;color:#1d4ed8;padding:1px 5px;border-radius:4px;font-size:13px}
+.ok{color:#0f9960;font-weight:600}.warn{color:#b8860b;font-weight:600}.bad{color:#d93026;font-weight:600}
+.note{background:#fff8e6;border:1px solid #f5d98a;border-radius:8px;padding:10px 14px;font-size:14px}
+.tag{display:inline-block;background:#eaf2ff;color:#1d4ed8;border-radius:12px;padding:2px 10px;font-size:12px;margin-right:6px}
+ul,ol{padding-left:22px} li{margin:4px 0}
+.footer{font-size:12px;color:#7a869a;text-align:center;padding:10px}
+</style></head><body><div class="wrap">
+
+<header>
+<h1>AI 智能采购管理与风险评估系统 · M4.2 阶段报告</h1>
+<p>阶段定位：阶段验收与质量优化（仅修复三类遗留问题，不进入 M5）　日期：2026-12-15　文档版本：v0.7</p>
+<p>约束：不安装依赖 · 不调用外部 API · 不改 ForgeFlow 上游 · 不改标准答案 · 不发布 GitHub</p>
+</header>
+
+<section>
+<h2>一、本阶段做了什么（一句话版）</h2>
+<p>上一阶段（M4.1）已经能跑通完整流程，但验收时发现三个「看起来对、其实有问题」的细节。本阶段就像做一次精细校对：<strong>把风险证据归到正确的供应商、把扣分规则说清楚、把报告里没显示出来的格式符号修好</strong>。最重要的是——<span class="ok">修完之后，风险数量、评分、推荐结论、审核记录一个都没变</span>。</p>
+<table>
+<tr><th>问题</th><th>为什么要修</th><th>修完的效果</th></tr>
+<tr><td>证据串用</td><td>宁波的风险里写着东莞的"COO=越南""RoHS=false"，会误导审核</td><td class="ok">每家风险只写自己的真实数据</td></tr>
+<tr><td>扣分口径不一致</td><td>文档说"低=2分"，但代码对"待确认"实际扣0分</td><td class="ok">四处统一为"待确认不扣分"</td></tr>
+<tr><td>HTML 渲染残留</td><td>报告里出现 26 个 <code>**</code> 和 12 个反引号，很难看</td><td class="ok">全部渲染为加粗/代码/换行，残留归零</td></tr>
+</table>
+</section>
+
+<section>
+<h2>二、修复 1：风险证据归到正确的供应商</h2>
+<h3>问题（为什么改）</h3>
+<p>AI 在写风险解释时，把两家供应商的信息塞进了同一句话："两家报价均未写关税条款；东莞 RoHS 为 false"。M4.1 虽然把这条拆成了东莞、宁波两条，但<strong>证据文字没有跟着改</strong>，于是宁波的风险里出现了东莞的信息。可宁波的真实数据是：COO=中国内地、RoHS=true，只有关税条款缺失。这属于证据归属错误。</p>
+<h3>怎么做</h3>
+<p>在 <code>scoring.py</code> 新增 <code>rebind_supplier_evidence()</code>：对每条 R-01 / R-09，从比价结果里取<strong>该供应商自己的</strong> COO、关税条款、RoHS 字段，重新生成证据，并打上 <code>evidence_rebound=true</code> 标记。这样证据来自确定性数据、可追溯、绝不编造。</p>
+<h3>修复前后对比</h3>
+<table>
+<tr><th>风险</th><th>修复前（错误）</th><th>修复后（正确）</th></tr>
+<tr><td>东莞 R-09</td><td>COO=越南…；两家关税条款均未提供</td><td>COO=越南，与需求中国内地不符；关税条款未提供（null，条款不明）</td></tr>
+<tr><td>宁波 R-09</td><td>东莞 COO=越南…（串用东莞信息）</td><td>COO=中国内地，符合原产国要求；关税条款未提供（null，条款不明）</td></tr>
+<tr><td>宁波 R-01</td><td>两家报价均未写关税条款；东莞 RoHS=false</td><td>关税条款未提供（null，记为缺失）</td></tr>
+</table>
+<p><span class="tag">验证</span>东莞 R-09 含"越南"、宁波 R-09 含"中国内地，符合"，两家互不串用；所有 R-01 不再出现"两家报价"。风险条目数、等级、人工复核标记全部不变。</p>
+</section>
+
+<section>
+<h2>三、修复 2：统一"待确认不扣分"口径</h2>
+<h3>问题（为什么改）</h3>
+<p>规则文档写"低风险扣 2 分"，但代码其实早已对 <code>R-待确认</code>（报价有效期未提供）扣 0 分，报告却照抄"低=2"。三处说法和真实计算对不上。如果真按 2 分扣，深圳声达会从 95.88 掉到 93.88，和已验收结果冲突。</p>
+<h3>怎么做</h3>
+<p>确立唯一口径：<strong>R-待确认是"信息缺口标记"，不是实质性风险，扣 0 分</strong>。业务上也更合理——没写报价有效期只是待补充信息，不是已经发生的违规。在四个地方同步这句话：</p>
+<ol>
+<li>代码 <code>scoring.py</code>：<code>NO_DEDUCTION_TYPES={"R-待确认"}</code>，计算时显式跳过；</li>
+<li>知识库 <code>供应商评估标准.md</code> 第 5 节；</li>
+<li>采购报告第 3 章 + <code>PRD.md</code>；</li>
+<li><code>Dashboard.html</code> 第 6 章风险区。</li>
+</ol>
+<p><span class="tag">验证</span>深圳声达扣分仍为 0、最终得分仍为 95.88；一致性终检确认四处都含"不参与扣分"。实质性低风险（如未来的 R-99）仍按 2 分扣，规则没有放宽。</p>
+</section>
+
+<section>
+<h2>四、修复 3：报告 HTML 渲染</h2>
+<h3>问题（为什么改）</h3>
+<p>报告生成器只做了 HTML 转义，没有处理行内标记，导致 26 个 <code>**</code>、12 个反引号原样显示，表格里的 <code>&lt;br&gt;</code> 变成了看得见的字符，有序列表 <code>1.</code> 也没转成列表。这会影响简历展示的专业度。</p>
+<h3>怎么做</h3>
+<p>新增 <code>inline_md()</code>：先转义保证安全，再把三种受限标记转回 HTML——<code>**x**</code>→加粗、<code>`x`</code>→代码、<code>&lt;br&gt;</code>→换行；并把有序列表渲染成 <code>&lt;ol&gt;</code>。"先转义、再白名单转换"既修好显示，又不会引入脚本注入风险。</p>
+<table>
+<tr><th>检查项</th><th>修复前</th><th>修复后</th></tr>
+<tr><td>残留 <code>**</code></td><td class="bad">26</td><td class="ok">0</td></tr>
+<tr><td>残留反引号</td><td class="bad">12</td><td class="ok">0</td></tr>
+<tr><td>加粗 / 代码 / 有序列表标签</td><td class="bad">0 / 0 / 0</td><td class="ok">13 / 6 / 1</td></tr>
+</table>
+<p><span class="tag">验证</span>自动化测试断言报告 HTML 中 <code>**</code> 与反引号计数为 0，且存在 <code>&lt;strong&gt;</code>、<code>&lt;code&gt;</code>、<code>&lt;ol&gt;</code>。</p>
+</section>
+
+<section>
+<h2>五、保持不变的东西（本阶段红线）</h2>
+<table>
+<tr><th>项目</th><th>M4.1</th><th>M4.2</th><th>结论</th></tr>
+<tr><td>风险条目数 / 严重风险</td><td>14 / 6</td><td>14 / 6</td><td class="ok">不变</td></tr>
+<tr><td>三家最终得分</td><td>95.88 / 48.12 / 66.95</td><td>95.88 / 48.12 / 66.95</td><td class="ok">不变</td></tr>
+<tr><td>供应商状态</td><td>待复核 / 不合格 / 不合格</td><td>待复核 / 不合格 / 不合格</td><td class="ok">不变</td></tr>
+<tr><td>推荐结论</td><td>暂无可自动推荐供应商</td><td>暂无可自动推荐供应商</td><td class="ok">不变</td></tr>
+<tr><td>审核状态</td><td>need_more_info（模拟）</td><td>need_more_info（模拟）</td><td class="ok">不变</td></tr>
+<tr><td>标准答案 / 测试样本 / 阈值</td><td>原始</td><td>原始</td><td class="ok">未修改</td></tr>
+</table>
+<div class="note">说明：本阶段没有为了通过测试去改标准答案、删样本或降阈值。所有修复都是"让输出更正确、表述更一致"，而不是"让数字更好看"。</div>
+</section>
+
+<section>
+<h2>六、测试结果（均为真实运行）</h2>
+<table>
+<tr><th>测试项</th><th>命令 / 来源</th><th>结果</th></tr>
+<tr><td>全部单元测试</td><td><code>python -m unittest discover -s tests -v</code></td><td class="ok">31 tests OK（原 25 + 新增 6）</td></tr>
+<tr><td>M3 评测回归</td><td><code>scripts/check_m3_results.py</code></td><td class="ok">JSON 100% · 字段 100% · 专项 3/3</td></tr>
+<tr><td>独立抽取评测</td><td><code>scripts/check_independent_normalized.py</code></td><td class="ok">100%（55/55，passed）</td></tr>
+<tr><td>跨文件一致性终检</td><td>SQLite / result.json / 报告 / Dashboard / 审核</td><td class="ok">8 项全部 OK</td></tr>
+</table>
+<p>新增的 6 个测试分别覆盖：证据归属、重建不改结构、待确认不扣分、HTML 无残留符号、M4.1 关键结论不变、标准答案未被修改。</p>
+<div class="note">过程中有一次终检因猜错 SQLite 列名报错（<code>no such column: payload</code>），随后改用项目自带的 <code>load_m4_run()</code> 读取函数复测通过。这属于测试脚本写法问题，不影响项目数据。</div>
+</section>
+
+<section>
+<h2>七、这些功能对应哪些岗位能力</h2>
+<table>
+<tr><th>岗位</th><th>本阶段可讲的能力点</th></tr>
+<tr><td>采购管理</td><td>风险证据归属与可追溯：R-01/R-09 绑定到供应商真实字段；信息缺口（待确认）与实质风险分开处理，不误扣分。</td></tr>
+<tr><td>产品管理</td><td>一致性验收：把"规则文档 / 代码 / 报告 / 看板"四处口径统一，体现对口径一致和数据可信的产品敏感度。</td></tr>
+<tr><td>项目管理</td><td>受控变更：本阶段划定"不改风险数、不改评分、不改结论"的红线，所有变更可验证、可回滚，体现变更管理能力。</td></tr>
+</table>
+</section>
+
+<section>
+<h2>八、限制与下一步</h2>
+<ul>
+<li>四角色仍是 Prompt 角色分工，不是独立多 Agent，也不是已验证的 Skill 全自动执行。</li>
+<li>审核仍为模拟流程，不具真实审批效力；静态 Dashboard 不直接写入 SQLite。</li>
+<li>本阶段按指令<strong>不进入 M5、不发布 GitHub</strong>，等待用户审核确认。</li>
+</ul>
+<p>交付物：<code>M4.2_设计决策记录.md</code>、<code>PRD.md</code>(v0.7)、更新后的 <code>Dashboard.html</code> 与 <code>采购分析报告.html</code>、本报告。</p>
+</section>
+
+<div class="footer">本报告基于真实运行结果生成；所有金额、评分、风险与审核状态均来自 runs/m4/result.json 与 audit_context.json。未安装依赖、未调用外部 API、未修改 ForgeFlow 上游源码。</div>
+
+</div></body></html>

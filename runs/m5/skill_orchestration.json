@@ -1,0 +1,25 @@
+{
+  "version": "M5-v1.0",
+  "question": "WorkBuddy Skill 是否能实际自动编排完整十步采购 Workflow？",
+  "conclusion": "不能自动编排完整十步；仅确定性计算步骤由 Python 脚本自动执行，AI 抽取与报告由会话内手动调用内置模型完成，审核为模拟。",
+  "client": "WorkBuddy Windows v5.2.6",
+  "distinction": {
+    "auto_invocation": "Python 脚本一步内自动完成的确定性计算：步骤3数据校验、步骤4比价、步骤5基础评分、步骤7扣分排序、步骤9 Dashboard",
+    "session_manual": "会话内由内置模型按 Prompt 逐角色执行后落盘：步骤1需求抽取、步骤2报价抽取、步骤6 AI 语义风险解释、步骤8报告初稿",
+    "simulated": "步骤10人工审核为模拟流程，写入 review.json + SQLite + review_history.jsonl，不具真实审批效力"
+  },
+  "is_multi_agent": false,
+  "multi_agent_note": "四个 AI 角色是同一个 Skill 内的 Prompt 角色分工，不是独立多 Agent，也不是已验证的 Skill 全自动编排。",
+  "steps": [
+    {"step": 1, "name": "需求抽取", "mode": "会话内手动调用内置模型", "evidence": "runs/ai_json/requirement.json"},
+    {"step": 2, "name": "报价抽取", "mode": "会话内手动调用内置模型", "evidence": "runs/ai_json/quote_*.json"},
+    {"step": 3, "name": "数据校验", "mode": "Python 脚本自动", "evidence": "scripts/run_m3_validation.py → runs/validation/"},
+    {"step": 4, "name": "比价", "mode": "Python 脚本自动", "evidence": "scripts/run_m4.py → runs/m4/comparison.json"},
+    {"step": 5, "name": "基础评分", "mode": "Python 脚本自动", "evidence": "src/procurement/scoring.py → runs/m4/scores.json"},
+    {"step": 6, "name": "风险识别", "mode": "会话内手动(AI语义) + 脚本自动(Python规则)", "evidence": "runs/risks.json + runs/m4/risks.json"},
+    {"step": 7, "name": "风险扣分及最终排序", "mode": "Python 脚本自动", "evidence": "src/procurement/scoring.py → runs/m4/final.json"},
+    {"step": 8, "name": "报告生成", "mode": "会话内手动调用内置模型", "evidence": "prompts/report_write.md → runs/m4/report_draft.json"},
+    {"step": 9, "name": "Dashboard", "mode": "Python 脚本自动", "evidence": "scripts/build_m4_outputs.py → Dashboard.html"},
+    {"step": 10, "name": "人工审核", "mode": "模拟(脚本写入)", "evidence": "runs/review.json + SQLite reviews + runs/review_history.jsonl"}
+  ]
+}

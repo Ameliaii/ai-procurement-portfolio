@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>M4 阶段报告：比价、评分、风险、报告与 Dashboard</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1f2329;--muted:#646a73;--line:#e5e6eb;--accent:#2563eb;--soft:#eff4ff;--good:#0f9960;--bad:#d93026;--warn:#b8860b;--chip:#f2f3f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+.wrap{max-width:1060px;margin:0 auto;padding:30px 22px 60px}header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:28px 32px;border-radius:16px;margin-bottom:22px}
+header h1{margin:0 0 8px;font-size:25px}header p{margin:4px 0;opacity:.93}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:18px}
+h2{font-size:19px;margin:0 0 12px;padding-bottom:9px;border-bottom:2px solid var(--soft)}h3{font-size:16px;margin:16px 0 6px}p{margin:8px 0}
+code{background:var(--chip);padding:1px 6px;border-radius:5px;font-size:13px;font-family:Consolas,monospace}
+pre{background:#f5f7fa;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th,td{border:1px solid var(--line);padding:9px 11px;text-align:left}th{background:#f5f7fa;font-weight:600}
+.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}.mid{color:var(--warn);font-weight:600}
+.note{background:#fffbe8;border:1px solid #f5d98a;border-radius:8px;padding:11px 13px;margin:11px 0}
+.muted{color:var(--muted);font-size:13px}ul,ol{margin:8px 0 8px 20px;padding:0}li{margin:5px 0}
+.ask{background:#eff4ff;border:1px solid #b5d4f4;border-radius:10px;padding:14px 16px}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style></head><body><div class="wrap">
+<header><h1>M4 阶段报告：比价、评分、风险、报告与 Dashboard</h1>
+<p>项目：AI 智能采购管理与风险评估系统（AI Procurement Management Agent）</p>
+<p>状态：M4 完成；<strong>未进入 M5，未发布 GitHub，未安装依赖，未调用外部 API，未修改 ForgeFlow</strong></p>
+<p class="meta">日期：2026-12-15　工作空间：项目根目录</p></header>
+
+<section><h2>1. 先处理 M3 遗留问题</h2>
+<ol>
+<li><strong>标准答案隔离</strong>：SKILL.md 已从业务输入中移除 <code>golden_answers.json</code>，并明确它和历史正确输出、评测结果只允许评测程序读取，AI 抽取阶段不得访问。</li>
+<li><strong>数量口径统一</strong>：核实后真实结果是 <strong>4/4</strong>（需求 + 3 份报价），报告初稿 JSON 未纳入该检查；M3 设计记录与报告已统一为 4/4。</li>
+<li><strong>独立抽取评测</strong>：独立子代理只读源文件和 Prompt，禁止访问 data/eval 与 runs，重新抽取后严格准确率 <strong>49/55 = 89.09%</strong>，略低于 90%。差异主要是表达格式，不是编造数据。原始输出保留在 <code>runs/independent/</code>。因此不能声称原 M3 的 100% 已证明无泄露。</li>
+<li><strong>能力边界</strong>：四角色仍是 Prompt 角色分工，不是独立多 Agent，也不是已验证的 Skill 全自动执行。</li>
+</ol></section>
+
+<section><h2>2. 本阶段做了什么、为什么</h2>
+<table><tr><th>功能</th><th>作用</th><th>为什么这样做</th></tr>
+<tr><td>比价</td><td>对齐单价、需求数量金额、MOQ 金额、超量金额、交期、付款</td><td>只看单价会忽略 MOQ 超量带来的真实成本</td></tr>
+<tr><td>五维评分</td><td>成本35/质量25/交付20/付款10/资质10，Python 确定性计算</td><td>分数必须可复现、可测试</td></tr>
+<tr><td>风险识别</td><td>Python 执行 9 类阈值规则，AI 做语义解释并保留原文证据</td><td>机器判阈值，人看解释，避免模型随口给分</td></tr>
+<tr><td>三状态与推荐</td><td>可推荐 / 待人工复核 / 不合格；无合格者不排名</td><td>高分但有严重风险不能直接推荐</td></tr>
+<tr><td>报告</td><td>AI 按 report_write.md 基于真实结果生成 Markdown + HTML</td><td>不编造金额、评分或结论</td></tr>
+<tr><td>Dashboard</td><td>Python 标准库生成静态 HTML，蓝白企业风</td><td>无外部依赖，内置浏览器可直接打开</td></tr></table></section>
+
+<section><h2>3. 实际运行结果</h2>
+<p>成本基准单价：<strong>¥228</strong>，仅来自推荐资格为 true 的深圳声达；宁波音科单价 ¥145 但型号 BT-351 不符，不能当基准。</p>
+<table><tr><th>供应商</th><th>基础总分</th><th>风险扣分</th><th>最终得分</th><th>状态</th></tr>
+<tr><td>深圳声达电子</td><td>95.88</td><td>0</td><td>95.88</td><td class="mid">待人工复核</td></tr>
+<tr><td>东莞聆悦科技</td><td>73.12</td><td>20</td><td>53.12</td><td class="no">不合格</td></tr>
+<tr><td>宁波音科的科技</td><td>96.95</td><td>30</td><td>66.95</td><td class="no">不合格</td></tr></table>
+<p><strong>推荐结论：暂无可自动推荐供应商。</strong> 三家报价有效期均为「待确认」，按保守规则没有供应商达到「可推荐」；这是规则正确执行，不是程序失败。</p>
+<p class="muted">严重风险：东莞 R-09；宁波 R-02/R-04/R-06/R-07，均强制人工复核，不因低价或高分绕过。</p></section>
+
+<section><h2>4. 新增文件</h2>
+<pre>config/weights.json
+src/procurement/weights.py
+src/procurement/scoring.py
+scripts/run_m4.py
+scripts/build_m4_outputs.py
+tests/test_m4.py
+runs/m4/{comparison,scores,risks,final,result,report_draft}.json
+runs/m4/failure_log.md
+runs/independent/（独立抽取原始输出与评测）
+采购分析报告.md / 采购分析报告.html / Dashboard.html
+docs/M4_设计决策记录.md</pre></section>
+
+<section><h2>5. Dashboard 包含内容</h2>
+<ul><li>预算、供应商数、可推荐数、严重风险数 KPI 卡片</li><li>三家报价对比表与金额柱状图（SVG，无外部库）</li><li>五维评分可视化、基础分/扣分/最终分表</li><li>风险清单、供应商三状态与推荐理由</li><li>原始证据与来源文件</li><li>人工审核状态：待审核，并说明静态 HTML 不写 SQLite</li><li>十步工作流与 AI/Python 分工说明</li></ul></section>
+
+<section><h2>6. 测试与一致性</h2>
+<pre>python -m unittest discover -s tests -v   → Ran 18 tests OK
+python scripts/check_m3_results.py         → JSON 100%，字段准确率 100%，专项 3/3
+python scripts/run_m2_demo.py              → 可重复运行（重复审核返回 False，符合去重设计）</pre>
+<p>新增 M4 测试覆盖：权重校验、分数钳制、小数交期、付款优先级、MOQ 金额、预算比例、ETA/有效期、无合格供应商、严重风险阻断推荐、JSON/SQLite/报告/Dashboard 一致性。</p>
+<p>过程中真实失败：首次比价漏带质量/资质字段导致分数异常偏低，已修复并记录在 <code>runs/m4/failure_log.md</code>。</p></section>
+
+<section><h2>7. 限制与岗位映射</h2>
+<p><strong>限制：</strong>静态 Dashboard 不直接写 SQLite；人工审核需通过对话确认后由脚本写入。报告由 AI 基于真实结果生成，但不是 Skill 自动运行；当前仍非独立多 Agent。独立抽取严格准确率 89.09%，提示还需加强归一化。</p>
+<p><strong>采购管理：</strong>比价、MOQ、预算、风险与人工审核。<strong>产品管理：</strong>PRD、配置化规则、验收指标、Bad Case 迭代。<strong>项目管理：</strong>M0–M5 阶段门、失败记录、来源与许可证追溯。</p></section>
+
+<section><h2>8. 下一步</h2><div class="ask"><p>M5：9 类 Bad Case 全量测试与 GitHub 发布。M4 完成后暂停，等待你确认；不会自动发布 GitHub。</p></div></section>
+<div class="footer">M4 完成。所有操作仅在项目工作空间内；未安装依赖、未调用外部 API、未修改 ForgeFlow、未进入 M5。</div>
+</div></body></html>

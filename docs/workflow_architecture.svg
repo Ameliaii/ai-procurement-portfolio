@@ -1,0 +1,64 @@
+<svg role="img" viewBox="0 0 680 320" width="100%" xmlns="http://www.w3.org/2000/svg">
+<title>AI 智能采购管理工作流架构 v0.7（M5 终版）</title>
+<desc>WorkBuddy Skill 编排十步流程：需求抽取、报价抽取、数据校验、比价、基础评分、风险识别、风险扣分及最终排序、报告生成、Dashboard、人工审核。M5 验证结论：步骤1/2/6(AI语义)/8为会话内手动调用内置模型，步骤3/4/5/7/9由 Python 脚本自动执行，步骤10为模拟审核；四个 AI 角色是 Prompt 分工，不是独立多 Agent，Skill 不能自动编排完整流程。AI 读取 Prompt 与知识库，Python 负责确定性计算，审核记录双写 JSON 与 SQLite。</desc>
+<defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker>
+</defs>
+
+<rect x="25" y="25" width="630" height="250" rx="20" fill="#F8FAFD" stroke="#B5D4F4" stroke-width="0.5"/>
+<text x="340" y="52" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="500" fill="#0C447C">WorkBuddy Skill 统一编排（四 AI 角色）</text>
+
+<rect x="40" y="75" width="95" height="50" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+<text x="87" y="94" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="500" fill="#0C447C">1 需求抽取</text>
+<text x="87" y="110" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" fill="#185FA5">AI + Prompt</text>
+
+<rect x="165" y="75" width="95" height="50" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+<text x="212" y="94" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="500" fill="#0C447C">2 报价抽取</text>
+<text x="212" y="110" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" fill="#185FA5">AI + Prompt</text>
+
+<rect x="290" y="75" width="95" height="50" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+<text x="337" y="94" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="500" fill="#27500A">3 数据校验</text>
+<text x="337" y="110" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" fill="#3B6D11">Python</text>
+
+<rect x="415" y="75" width="95" height="50" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+<text x="462" y="94" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="500" fill="#27500A">4 比价</text>
+<text x="462" y="110" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" fill="#3B6D11">Python</text>
+
+<rect x="540" y="75" width="95" height="50" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+<text x="587" y="94" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="500" fill="#27500A">5 基础评分</text>
+<text x="587" y="110" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" fill="#3B6D11">Python</text>
+
+<rect x="540" y="180" width="95" height="50" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+<text x="587" y="199" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="500" fill="#0C447C">6 风险识别</text>
+<text x="587" y="215" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" fill="#185FA5">AI + 知识库</text>
+
+<rect x="415" y="180" width="95" height="50" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+<text x="462" y="199" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="500" fill="#27500A">7 扣分排序</text>
+<text x="462" y="215" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" fill="#3B6D11">Python</text>
+
+<rect x="290" y="180" width="95" height="50" rx="8" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.5"/>
+<text x="337" y="199" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="500" fill="#0C447C">8 报告生成</text>
+<text x="337" y="215" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" fill="#185FA5">report_write</text>
+
+<rect x="165" y="180" width="95" height="50" rx="8" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.5"/>
+<text x="212" y="199" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="500" fill="#27500A">9 Dashboard</text>
+<text x="212" y="215" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" fill="#3B6D11">静态 HTML</text>
+
+<rect x="40" y="180" width="95" height="50" rx="8" fill="#F1EFE8" stroke="#5F5E5A" stroke-width="0.5"/>
+<text x="87" y="199" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="12" font-weight="500" fill="#2C2C2A">10 人工审核</text>
+<text x="87" y="215" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-size="11" fill="#5F5E5A">双写记录</text>
+
+<path d="M135 100 L165 100" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M260 100 L290 100" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M385 100 L415 100" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M510 100 L540 100" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M587 125 L587 180" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M540 205 L510 205" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M415 205 L385 205" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M290 205 L260 205" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M165 205 L135 205" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+<text x="340" y="300" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#5F5E5A">蓝色=AI角色（读取 prompts/ 与 knowledge_base/）　绿色=Python确定性计算　灰色=人工审核（JSON + SQLite 双写）</text>
+</svg>

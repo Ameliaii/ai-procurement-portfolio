@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ForgeFlow M6 最终验收与发布准备报告</title>
+<style>
+body{margin:0;background:#f4f7fb;color:#172b4d;font-family:"Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding:28px}
+header{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;padding:30px 34px;border-radius:14px;margin-bottom:22px}
+header h1{margin:0;font-size:26px} header p{margin:8px 0 0;font-size:14px;opacity:.92}
+section{background:#fff;border:1px solid #dbe4f0;border-radius:12px;padding:20px 26px;margin-bottom:18px}
+h2{font-size:19px;border-left:4px solid #2563eb;padding-left:10px;margin-top:0}
+h3{font-size:16px;color:#1d4ed8;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{border:1px solid #dbe4f0;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eaf2ff;white-space:nowrap}
+code{background:#eef3fb;color:#1d4ed8;padding:1px 5px;border-radius:4px;font-size:13px}
+.ok{color:#0f9960;font-weight:600}.warn{color:#b8860b;font-weight:600}.bad{color:#d93026;font-weight:600}
+.note{background:#fff8e6;border:1px solid #f5d98a;border-radius:8px;padding:10px 14px;font-size:14px}
+ul,ol{padding-left:22px} li{margin:4px 0}
+.big{font-size:22px;font-weight:600;color:#1d4ed8}
+.footer{font-size:12px;color:#7a869a;text-align:center;padding:10px}
+</style></head><body><div class="wrap">
+
+<header>
+<h1>AI 智能采购管理与风险评估系统 · M6 最终验收报告</h1>
+<p>阶段定位：最终验收与 GitHub 发布准备　日期：2026-12-15　状态：<strong>发布就绪，等待最终确认</strong></p>
+<p>约束遵守：不增加业务功能 · 不买 API · 不装依赖 · 不改 ForgeFlow 上游 · 不执行 git push · 不公开仓库</p>
+</header>
+
+<section>
+<h2>一、验收总览</h2>
+<p class="big">8 项检查全部完成 · 发布就绪</p>
+<p>本阶段不改业务逻辑，只做"交付前体检"：确认文件齐全、README 命令可复现、测试全绿、发布无敏感信息、许可证合规、展示材料可用、技术边界诚实。过程中发现并修复了两个<strong>发布相关的小缺陷</strong>（见第五节），核心业务结果全程未变。</p>
+</section>
+
+<section>
+<h2>二、目录完整性检查</h2>
+<p><strong>做了什么</strong>：按类别核对代码、Prompt、知识库、数据、测试、结果、文档、展示材料是否齐全。</p>
+<table>
+<tr><th>类别</th><th>应有</th><th>实有</th><th>结论</th></tr>
+<tr><td>核心代码 src/</td><td>7</td><td>7</td><td class="ok">齐全</td></tr>
+<tr><td>Prompt 模板</td><td>4</td><td>4</td><td class="ok">齐全</td></tr>
+<tr><td>知识库</td><td>4</td><td>4</td><td class="ok">齐全</td></tr>
+<tr><td>模拟数据 / 评测样本</td><td>4+4</td><td>4+4</td><td class="ok">齐全</td></tr>
+<tr><td>测试文件</td><td>3</td><td>3</td><td class="ok">齐全</td></tr>
+<tr><td>运行结果 / 文档 / 展示 / 脚本</td><td>4/7/3/7</td><td>4/7/3/7</td><td class="ok">齐全</td></tr>
+</table>
+<p>自有文件共 112 个；ForgeFlow 上游 126 个文件独立放在 <code>ForgeFlow/</code>，不参与发布。唯一缺失的是 <code>.gitignore</code> 与项目 <code>LICENSE</code>，<strong>本阶段已补齐</strong>。</p>
+</section>
+
+<section>
+<h2>三、README 命令可复现性</h2>
+<p><strong>做了什么</strong>：逐条执行 README 的四条运行命令，确认能复现当前结果。</p>
+<table>
+<tr><th>命令</th><th>结果</th></tr>
+<tr><td><code>python scripts/run_m2_demo.py</code></td><td class="ok">通过，计数稳定</td></tr>
+<tr><td><code>python scripts/run_m3_validation.py</code></td><td class="ok">三家资格正确</td></tr>
+<tr><td><code>python scripts/run_m4.py</code></td><td class="ok">评分 95.88/48.12/66.95</td></tr>
+<tr><td><code>python scripts/build_m4_outputs.py</code></td><td class="ok">报告与 Dashboard 生成</td></tr>
+</table>
+<p>README 提到的 7 个脚本全部真实存在，裸 <code>python</code> 可用（3.13.14）。核心结果与之前完全一致。</p>
+</section>
+
+<section>
+<h2>四、全量测试复跑</h2>
+<table>
+<tr><th>测试</th><th>结果</th></tr>
+<tr><td>单元测试</td><td class="ok">42/42 通过</td></tr>
+<tr><td>9 类 Bad Case</td><td class="ok">9/9 = 100%</td></tr>
+<tr><td>AI 抽取字段准确率</td><td class="ok">100%（55/55）</td></tr>
+<tr><td>JSON 校验通过率</td><td class="ok">100%</td></tr>
+<tr><td>独立抽取评测</td><td class="ok">100%</td></tr>
+</table>
+</section>
+
+<section>
+<h2>五、发现并修复的两个发布缺陷</h2>
+<h3>缺陷 1：M2 demo 重复运行会累积数据（幂等性）</h3>
+<p><strong>现象</strong>：连跑两次 <code>run_m2_demo.py</code>，<code>validation_issues</code> 从 15→20→25→30，导致 README 的"可复现"不成立。</p>
+<p><strong>根因</strong>：<code>save_issues()</code> 是纯 INSERT 无去重键，而其他表靠 upsert 去重。</p>
+<p><strong>修复</strong>：在演示脚本开头清空 <code>validation_issues</code> 表（演示数据可从模拟文件重建），不改 store 公共函数以免影响单测。修复后连跑两次均稳定在 5。</p>
+<h3>缺陷 2：运行结果里含本地绝对路径</h3>
+<p><strong>现象</strong>：<code>runs/m2_demo_output.json</code> 的 <code>database</code> 字段是本机绝对路径（含盘符与用户目录）。</p>
+<p><strong>修复</strong>：脚本改为输出相对路径 <code>data/procurement.db</code>，全量复扫 JSON 后无绝对路径残留。</p>
+<div class="note">两处均为发布/复现相关的小缺陷，不涉及评分、风险、推荐等业务逻辑；修复后 42 单测仍全绿。</div>
+</section>
+
+<section>
+<h2>六、GitHub 发布安全检查</h2>
+<table>
+<tr><th>检查项</th><th>结果</th></tr>
+<tr><td>API Key / token / password</td><td class="ok">无（模式扫描通过）</td></tr>
+<tr><td>本地绝对路径</td><td class="ok">无（已修复并复扫）</td></tr>
+<tr><td>个人信息</td><td class="ok">仅 .example 虚构邮箱，均标注虚构</td></tr>
+<tr><td>缓存 / 临时文件</td><td class="ok">无 pyc / log / tmp</td></tr>
+<tr><td>上游敏感文件</td><td class="ok">ForgeFlow/.env.example 等均在上游目录内，将被 gitignore 排除</td></tr>
+<tr><td>嵌套 .git</td><td class="ok">仅 ForgeFlow/.git，将被排除；根目录尚无 .git</td></tr>
+</table>
+</section>
+
+<section>
+<h2>七、许可证与来源合规</h2>
+<ul>
+<li><strong>.gitignore</strong>（新建）：排除 <code>ForgeFlow/</code>（126 文件）、<code>data/*.db</code>、缓存、内部记忆。逐文件清单验证 114 个文件将上传，上游被排除。</li>
+<li><strong>LICENSE</strong>（新建）：MIT 全文，同时保留上游 <code>Copyright (c) 2026 JayleeBot</code> 与本项目衍生声明，附来源链接。</li>
+<li><strong>docs/ATTRIBUTION.md</strong>：已含上游仓库、作者、许可证、参考提交号 <code>3f0a865</code>。</li>
+</ul>
+<p>结论：<span class="ok">符合开源发布要求，不会误传完整 ForgeFlow 上游克隆。</span></p>
+</section>
+
+<section>
+<h2>八、展示适配性与技术边界</h2>
+<p><strong>展示材料</strong>：<code>Dashboard.html</code>（10 章节，5 张表 2 张 SVG 图）、<code>采购分析报告.html</code>（7 章节）。两者标签配对完整、UTF-8、无外部资源/CDN，可离线打开，适合简历与面试展示。</p>
+<p><strong>技术边界如实</strong>：扫描所有文档，"独立多 Agent""全自动编排"等词全部出现在<strong>否定式声明</strong>中（如"不是独立多 Agent""不能自动编排完整十步"），无一处夸大。测试准确率均标注真实口径（字段准确率 55/55、Bad Case 9/9）。</p>
+</section>
+
+<section>
+<h2>九、交付物清单</h2>
+<ul>
+<li><code>.gitignore</code>、<code>LICENSE</code>（新建）</li>
+<li><code>docs/GitHub_发布文件清单.md</code>（114 文件逐项列出）</li>
+<li><code>docs/GitHub_发布操作指南.md</code>（待确认后执行的步骤）</li>
+<li><code>docs/M6_最终验收报告.html</code>（本报告项目副本）</li>
+</ul>
+<p class="warn"><strong>本阶段未执行 git init / add / commit / push，未创建或公开任何远程仓库。等待用户最终确认后再按发布操作指南执行。</strong></p>
+</section>
+
+<div class="footer">M6 最终验收完成。项目 M0–M5 全部阶段成果已就绪，处于可发布状态。所有数据为模拟数据，保留上游 MIT 来源声明，技术边界如实。</div>
+
+</div></body></html>

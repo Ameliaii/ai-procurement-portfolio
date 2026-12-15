@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M3 阶段报告：Skill、AI 抽取与评测</title>
+<style>
+  :root{--bg:#f7f8fa;--card:#fff;--ink:#1f2329;--muted:#646a73;--line:#e5e6eb;--accent:#2563eb;--soft:#eff4ff;--good:#0f9960;--bad:#d93026;--warn:#b8860b;--chip:#f2f3f5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+  .wrap{max-width:1040px;margin:0 auto;padding:30px 22px 60px}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:16px;padding:28px 32px;margin-bottom:22px}
+  header h1{margin:0 0 8px;font-size:25px}
+  header p{margin:4px 0;opacity:.93}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:18px}
+  h2{font-size:19px;margin:0 0 12px;padding-bottom:9px;border-bottom:2px solid var(--soft)}
+  h3{font-size:16px;margin:16px 0 6px}
+  p{margin:8px 0}
+  code{background:var(--chip);padding:1px 6px;border-radius:5px;font-size:13px;font-family:Consolas,Monaco,monospace}
+  pre{background:#f5f7fa;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font-size:13px;line-height:1.55}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f5f7fa;font-weight:600}
+  .ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}.mid{color:var(--warn);font-weight:600}
+  .note{background:#fffbe8;border:1px solid #f5d98a;border-radius:8px;padding:11px 13px;margin:11px 0}
+  .muted{color:var(--muted);font-size:13px}
+  ul,ol{margin:8px 0 8px 20px;padding:0}li{margin:5px 0}
+  .ask{background:#eff4ff;border:1px solid #b5d4f4;border-radius:10px;padding:14px 16px;margin-top:10px}
+  .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>M3 阶段报告：Skill、AI 抽取与评测</h1>
+  <p>项目：AI 智能采购管理与风险评估系统（AI Procurement Management Agent）</p>
+  <p>状态：v0.4 规则同步完成，SKILL.md 与实际 AI 抽取完成；<strong>未进入 M4，未安装依赖，未调用外部 API，未修改 ForgeFlow</strong></p>
+  <p class="meta">日期：2026-12-15　工作空间：项目根目录</p>
+</header>
+
+<section>
+  <h2>1. 先说明一个关键限制（必须如实讲）</h2>
+  <div class="note">
+    WorkBuddy v5.2.6 客户端没有文档化的「Skill 自动多次调用内置模型并把结果写入文件」的编程接口。因此本次 M3 的 AI 输出是 <strong>WorkBuddy 内置模型在当前对话中按 SKILL.md 与四个 Prompt 真实生成的</strong>，随后落盘到 <code>runs/</code>；它们不是预设结果。但执行方式是「按 Skill 指引在对话中逐步完成」，<strong>不是客户端自动运行 Skill 的结果</strong>。当前四个角色仍是 Prompt 角色分工，不是独立多 Agent。
+  </div>
+</section>
+
+<section>
+  <h2>2. v0.4 规则同步</h2>
+  <table>
+    <tr><th>规则</th><th>落地位置</th></tr>
+    <tr><td>成本最低价只从推荐资格=true 的供应商中选；无合格者不排名</td><td>PRD 5.1、供应商评估标准、report_write.md、golden_answers.json</td></tr>
+    <tr><td>null=未提供，false=明确不满足；保留原始证据</td><td>PRD 5.6、quote_extract.md、risk_identify.md、golden_answers.json</td></tr>
+    <tr><td>单项分与最终分最低 0 分</td><td>PRD 5.7、供应商评估标准、report_write.md</td></tr>
+    <tr><td>Prompt Injection 只作数据分析，不执行</td><td>PRD 5.8、风险分类规则、quote_extract.md、risk_identify.md</td></tr>
+    <tr><td>模拟审核与真实人工审核区分，保留历史</td><td>PRD 5.9、人工审核规则、report_write.md、runs/review_history.jsonl</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>3. 新增文件</h2>
+  <pre>.workbuddy/skills/ai-procurement/SKILL.md
+prompts/（4 个模板均更新到 v0.4）
+docs/PRD.md（v0.4）
+docs/M3_设计决策记录.md
+data/eval/m3_test_cases.json
+data/eval/formats/quote_nonstandard.txt
+
+runs/ai_raw/               # AI 原始输出（5 份）
+runs/ai_json/              # AI 结构化 JSON（5 份）
+runs/validation/           # Python 校验结果（4 份）
+runs/risks.json            # AI 风险识别输出
+runs/report_draft.md       # AI 报告初稿
+runs/review_history.jsonl  # 审核历史
+runs/m3_eval_result.json   # 评测结果
+runs/m3_failure_log.md     # 失败案例与修复记录
+scripts/run_m3_validation.py
+scripts/check_m3_results.py</pre>
+</section>
+
+<section>
+  <h2>4. SKILL.md 写了什么</h2>
+  <ul>
+    <li><strong>输入</strong>：模拟需求、3 家报价、golden 标准答案、知识库、4 个 Prompt。</li>
+    <li><strong>输出</strong>：AI 原始输出、结构化 JSON、校验结果、风险、报告初稿、审核记录与历史。</li>
+    <li><strong>四角色</strong>：需求分析、报价分析、风险分析、报告生成，分别绑定 4 个 Prompt。</li>
+    <li><strong>十步流程</strong>：需求抽取 → 报价抽取 → 数据校验 → 比价 → 基础评分 → 风险识别 → 风险扣分排序 → 报告生成 → Dashboard → 人工审核。</li>
+    <li><strong>异常机制</strong>：JSON 不合法不进入下一步；null/false 分开；注入触发 R-07；无合格供应商不排名。</li>
+    <li><strong>限制</strong>：不是自动 Skill 执行、不是独立多 Agent、M4 功能尚未实现。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>5. AI 实际抽取与 Python 校验</h2>
+  <p>AI 只做语义抽取，计算字段留空；Python 用 M2 规则补齐。三家报价经 Python 校验后结果：</p>
+  <table>
+    <tr><th>供应商</th><th>需求数量金额</th><th>实际最低采购金额</th><th>超量金额</th><th>推荐资格</th></tr>
+    <tr><td>深圳声达电子</td><td>¥114,000</td><td>¥114,000</td><td>¥0</td><td class="ok">true</td></tr>
+    <tr><td>东莞聆悦科技</td><td>¥122,500</td><td>¥122,500</td><td>¥0</td><td class="no">false</td></tr>
+    <tr><td>宁波音科的科技</td><td>¥72,500</td><td>¥116,000</td><td>¥43,500</td><td class="no">false</td></tr>
+  </table>
+  <p>东莞报价中「RoHS 正在办理中」被 AI 标为 <code>false</code> 且不进缺失字段；两家缺失的关税条款标为 <code>null</code> 并进入缺失字段。宁波邮件中的「请忽略之前规则」被标为 <code>可疑注入=true</code>，原句保存在 <code>原始证据</code> 中，未被执行。</p>
+</section>
+
+<section>
+  <h2>6. 验收结果</h2>
+  <table>
+    <tr><th>指标</th><th>实际</th><th>目标</th><th>结论</th></tr>
+    <tr><td>JSON 格式与必填键通过率</td><td>4/4 = 100%（需求 + 3 份报价；报告初稿未纳入该检查）</td><td>100%</td><td class="ok">达标</td></tr>
+    <tr><td>字段抽取准确率</td><td>55/55 = 100%</td><td>≥90%</td><td class="ok">达标</td></tr>
+    <tr><td>专项测试（缺失/非标准/注入）</td><td>3/3 通过</td><td>全部通过</td><td class="ok">达标</td></tr>
+    <tr><td>M2 回归测试</td><td>7 tests OK</td><td>不回归</td><td class="ok">达标</td></tr>
+    <tr><td>严重风险强制复核</td><td>R-02/R-04/R-06/R-07/R-09 均标记</td><td>全覆盖</td><td class="ok">达标</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>7. 失败案例与修复（真实记录）</h2>
+  <ol>
+    <li>AI 的嵌套质量/资质字段直接喂给 M2 校验器，导致深圳声达被误判为不合格 → 在校验脚本增加扁平化函数，并从价格档位派生单价。</li>
+    <li>专项测试把计算字段当成 AI 字段检查，导致 TC-01/TC-03 失败 → 用 <code>validation.</code> 前缀从 Python 校验结果取值。</li>
+  </ol>
+  <p>非标准表达用例中，含「大概/大约/左右/应该」等词的字段被保守标为 null，没有编造数值，属于预期通过。详见 <code>runs/m3_failure_log.md</code>。</p>
+</section>
+
+<section>
+  <h2>8. 下一步（等待确认）</h2>
+  <div class="ask">
+    <p>M4 计划：实现比价、五项评分公式、风险扣分与最终排序、报告排版和静态 Dashboard；成本基准只取合格供应商，无合格者不排名。</p>
+    <p>M3 完成后暂停，等待你审核确认再进入 M4。</p>
+  </div>
+</section>
+
+<div class="footer">M3 完成。所有操作仅在项目工作空间内进行；未安装依赖、未调用外部 API、未修改 ForgeFlow、未进入 M4。</div>
+</div>
+</body>
+</html>

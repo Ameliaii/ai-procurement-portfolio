@@ -1,0 +1,2 @@
+{"event":"create","report_id":"RPT-2027-001","reviewer":"采购专员","decision":"pending","reason":"报告生成，等待模拟审核","reviewed_at":"2027-06-06T09:00:00+08:00","mode":"simulated"}
+{"event":"update","report_id":"RPT-2027-001","reviewer":"采购专员","decision":"need_more_info","reason":"仅深圳声达满足强制要求；另存在价格异常与单一来源风险，需补充报价后复核。","reviewed_at":"2027-06-06T10:00:00+08:00","mode":"simulated","previous_decision":"pending"}

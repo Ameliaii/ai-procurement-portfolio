@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M2 阶段报告：数据解析与存储</title>
+<style>
+  :root{--bg:#f7f8fa;--card:#fff;--ink:#1f2329;--muted:#646a73;--line:#e5e6eb;--accent:#2563eb;--soft:#eff4ff;--good:#0f9960;--bad:#d93026;--warn:#b8860b;--chip:#f2f3f5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+  .wrap{max-width:1040px;margin:0 auto;padding:30px 22px 60px}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:16px;padding:28px 32px;margin-bottom:22px}
+  header h1{margin:0 0 8px;font-size:25px}
+  header p{margin:4px 0;opacity:.93}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:18px}
+  h2{font-size:19px;margin:0 0 12px;padding-bottom:9px;border-bottom:2px solid var(--soft)}
+  h3{font-size:16px;margin:16px 0 6px}
+  p{margin:8px 0}
+  code{background:var(--chip);padding:1px 6px;border-radius:5px;font-size:13px;font-family:Consolas,Monaco,monospace}
+  pre{background:#f5f7fa;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font-size:13px;line-height:1.55}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f5f7fa;font-weight:600}
+  .ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}.mid{color:var(--warn);font-weight:600}
+  .note{background:#fffbe8;border:1px solid #f5d98a;border-radius:8px;padding:11px 13px;margin:11px 0}
+  .muted{color:var(--muted);font-size:13px}
+  ul,ol{margin:8px 0 8px 20px;padding:0}li{margin:5px 0}
+  .ask{background:#eff4ff;border:1px solid #b5d4f4;border-radius:10px;padding:14px 16px;margin-top:10px}
+  .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>M2 阶段报告：数据解析与存储</h1>
+  <p>项目：AI 智能采购管理与风险评估系统（AI Procurement Management Agent）</p>
+  <p>状态：v0.3 修正完成，M2 开发与实测完成；<strong>未进入 M3，未安装依赖，未调用外部 API，未修改 ForgeFlow</strong></p>
+  <p class="meta">日期：2026-12-15　工作空间：项目根目录</p>
+</header>
+
+<section>
+  <h2>1. v0.3 修正完成情况</h2>
+  <table>
+    <tr><th>修正项</th><th>结果</th></tr>
+    <tr><td>模拟采购日期统一 2027 年</td><td class="ok">完成：需求 2027-06-01，报价 2027-06-03～05，交付 2027-09-30，编号 PR-2027-001</td></tr>
+    <tr><td>MOQ 金额区分</td><td class="ok">完成：需求数量报价金额、实际最低采购金额、超量数量、超量金额均计算并落库</td></tr>
+    <tr><td>强制要求限制推荐</td><td class="ok">完成：型号/质量/认证/资质/产地不满足者推荐资格为 false</td></tr>
+    <tr><td>预算超支 ≥20% 人工复核</td><td class="ok">完成：PRD、知识库、Prompt、风险规则口径统一</td></tr>
+    <tr><td>五项评分公式与缺失处理</td><td class="ok">完成：公式写入 PRD 与供应商评估标准，代码预留字段（M4 实现计算）</td></tr>
+    <tr><td>十步 Workflow</td><td class="ok">完成：架构图重画，报告步骤显式调用 report_write.md</td></tr>
+    <tr><td>审核双写</td><td class="ok">完成：runs/review.json 与 SQLite reviews 表同时写入</td></tr>
+    <tr><td>解析兼容 MD/TXT/EML</td><td class="ok">完成：parse_files.py 支持三种格式并被测试覆盖</td></tr>
+    <tr><td>验收指标计算方式</td><td class="ok">完成：PRD 第 9 节给出公式</td></tr>
+    <tr><td>文档版本 v0.3</td><td class="ok">完成：PRD、方案、知识库、Prompt、标准答案、Bad Case、架构图已同步</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>2. M2 新增文件</h2>
+  <pre>src/procurement/
+  __init__.py          # 包说明
+  models.py            # 数据类：ParsedDocument / Requirement / Quote / Review / ValidationIssue
+  parse_files.py       # MD/TXT/EML 解析，保留原文与哈希
+  validate.py          # 基础校验、MOQ 金额、推荐资格
+  store.py             # SQLite 建表/读写、审核双写
+tests/
+  test_m2.py           # 7 个本地测试
+scripts/
+  run_m2_demo.py       # 演示脚本：解析→校验→入库→审核双写
+data/eval/formats/
+  quote_shengda.txt
+  quote_lingyue.txt
+  quote_shengda.eml
+data/procurement.db    # 实际运行生成的数据库
+runs/review.json       # 实际运行生成的审核记录
+runs/m2_demo_output.json</pre>
+</section>
+
+<section>
+  <h2>3. 数据库结构（实际建表）</h2>
+  <table>
+    <tr><th>表</th><th>作用</th><th>关键字段</th></tr>
+    <tr><td><code>documents</code></td><td>保存原始文档与来源，支持重复导入判定</td><td>source_path, content_hash, file_format, doc_type, raw_text, fields_json</td></tr>
+    <tr><td><code>requirements</code></td><td>采购需求结构化结果</td><td>id, doc_id, data_json</td></tr>
+    <tr><td><code>quotes</code></td><td>供应商报价结构化结果（含 MOQ 金额与资格）</td><td>id, supplier, data_json</td></tr>
+    <tr><td><code>validation_issues</code></td><td>基础校验发现的问题，供 M4 风险识别参考</td><td>supplier, issue_type, detail, evidence</td></tr>
+    <tr><td><code>reviews</code></td><td>人工审核记录，与 JSON 双写</td><td>report_id, reviewer, decision, reason, reviewed_at, risk_ids_json</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>4. 实际测试结果</h2>
+  <p>运行命令：<code>python -m unittest discover -s tests -v</code></p>
+  <pre>Ran 7 tests in 0.133s
+OK</pre>
+  <table>
+    <tr><th>测试</th><th>验证目的</th><th>结果</th></tr>
+    <tr><td>test_parse_requirement_markdown</td><td>MD 需求解析：编号、数量、预算、交付、型号</td><td class="ok">通过</td></tr>
+    <tr><td>test_parse_quote_txt_with_missing_fields</td><td>TXT 报价解析：缺失 RoHS / ISO9001 识别</td><td class="ok">通过</td></tr>
+    <tr><td>test_parse_quote_eml</td><td>EML 报价解析：邮件头与正文</td><td class="ok">通过</td></tr>
+    <tr><td>test_unsupported_format_raises</td><td>异常格式给出明确错误</td><td class="ok">通过</td></tr>
+    <tr><td>test_validate_quotes_moq_and_eligibility</td><td>MOQ 金额、超量金额、强制资格</td><td class="ok">通过</td></tr>
+    <tr><td>test_store_read_write_and_duplicate_import</td><td>数据库读写与重复导入不覆盖</td><td class="ok">通过</td></tr>
+    <tr><td>test_review_dual_write_json_and_sqlite</td><td>审核记录 JSON/SQLite 一致且不重复</td><td class="ok">通过</td></tr>
+  </table>
+
+  <h3>演示脚本实际运行输出</h3>
+  <pre>counts: {'documents': 4, 'requirements': 1, 'quotes': 3, 'validation_issues': 5, 'reviews': 1}
+review written: True
+review time: 2027-06-06T10:00:00+08:00</pre>
+  <table>
+    <tr><th>供应商</th><th>需求数量报价金额</th><th>实际最低采购金额</th><th>超量金额</th><th>推荐资格</th></tr>
+    <tr><td>深圳声达电子</td><td>¥114,000</td><td>¥114,000</td><td>¥0</td><td class="ok">true</td></tr>
+    <tr><td>东莞聆悦科技</td><td>¥122,500</td><td>¥122,500</td><td>¥0</td><td class="no">false</td></tr>
+    <tr><td>宁波音科的科技</td><td>¥72,500</td><td>¥116,000</td><td>¥43,500</td><td class="no">false</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>5. 过程中发现并修复的问题</h2>
+  <ol>
+    <li>Markdown 加粗符号 <code>**BT-553**</code> 导致型号内联提取失败 → 解析时去除加粗符号再匹配。</li>
+    <li>报价型号标签值包含整句规格 → 只取第一个型号代码，避免型号字段被污染。</li>
+    <li>COO 值带“；关税条款明确”后缀 → 只保留产地本身，保证强制要求比较正确。</li>
+    <li>测试中曾漏存需求文档导致统计数量不符 → 修正测试，显式保存需求文档。</li>
+  </ol>
+  <p class="muted">这些修复都写进了代码注释，方便你理解“为什么要这样解析”。</p>
+</section>
+
+<section>
+  <h2>6. 当前限制</h2>
+  <ul>
+    <li>M2 只做基础校验与存储，不调用 AI，不做语义抽取；需求/报价结构化字段目前由本地文本解析得到。</li>
+    <li>比价、五项评分、风险扣分、报告与 Dashboard 属于 M4，尚未实现。</li>
+    <li>解析依赖当前模拟文件的标签格式；真实邮件格式多样，后续需要 Bad Case 驱动增强。</li>
+    <li>审核是模拟流程，不是企业权限系统。</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. 下一步（等待确认）</h2>
+  <div class="ask">
+    <p>M3 计划：编写 WorkBuddy Skill（SKILL.md），把四个 AI 角色与四个 Prompt 串起来，跑通需求抽取与报价抽取，并把结果写入 <code>runs/</code> 的 JSON。</p>
+    <p>仍然不安装依赖、不调用外部 API、不修改 ForgeFlow。M2 完成后暂停，等待你审核确认。</p>
+  </div>
+</section>
+
+<div class="footer">M2 完成。全部操作仅在项目工作空间 项目根目录 内进行；未安装第三方依赖、未调用外部 API、未修改上游代码。</div>
+</div>
+</body>
+</html>

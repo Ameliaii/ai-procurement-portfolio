@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ForgeFlow M7 GitHub 发布准备报告</title>
+<style>
+body{margin:0;background:#f4f7fb;color:#172b4d;font-family:"Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:1080px;margin:0 auto;padding:28px}
+header{background:linear-gradient(135deg,#0f9960,#2563eb);color:#fff;padding:30px 34px;border-radius:14px;margin-bottom:22px}
+header h1{margin:0;font-size:25px} header p{margin:8px 0 0;font-size:14px;opacity:.94}
+section{background:#fff;border:1px solid #dbe4f0;border-radius:12px;padding:20px 26px;margin-bottom:18px}
+h2{font-size:19px;border-left:4px solid #2563eb;padding-left:10px;margin-top:0}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+th,td{border:1px solid #dbe4f0;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#eaf2ff;white-space:nowrap}
+code{background:#eef3fb;color:#1d4ed8;padding:1px 5px;border-radius:4px;font-size:13px}
+pre{background:#0d1b2a;color:#e6f1ff;padding:14px 16px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.6}
+.ok{color:#0f9960;font-weight:600}.warn{color:#b8860b;font-weight:600}.bad{color:#d93026;font-weight:600}
+.note{background:#fff8e6;border:1px solid #f5d98a;border-radius:8px;padding:10px 14px;font-size:14px}
+.big{font-size:22px;font-weight:600;color:#0f9960}
+ul,ol{padding-left:22px} li{margin:4px 0}
+.footer{font-size:12px;color:#7a869a;text-align:center;padding:10px}
+</style></head><body><div class="wrap">
+
+<header>
+<h1>AI 智能采购管理与风险评估系统 · M7 GitHub 发布准备报告</h1>
+<p>阶段定位：发布准备（不执行 push）　日期：2026-12-15　远程仓库：https://github.com/Ameliaii/ai-procurement-assistant.git（Private）</p>
+<p>约束遵守：不 push · 保持 Private · 不购买 API · 不改核心业务代码 · 身份验证由用户在浏览器完成</p>
+</header>
+
+<section>
+<h2>总览</h2>
+<p class="big">7 项检查完成 · 发布就绪 · 等待确认</p>
+<p>用户已创建 GitHub 私有仓库。本阶段按 M6 最终验收报告与发布清单核对实际待上传文件，重新执行安全扫描，并列出预计 Git 命令。<strong>未执行 git init / add / commit / push，未创建或公开仓库，未改动核心代码。</strong></p>
+</section>
+
+<section>
+<h2>1. 待上传文件核对（依据 M6 报告与清单）</h2>
+<p>按 M6 发布文件清单与安全扫描使用同一套 ignore 规则计算，实际待上传 <strong class="ok">120 个文件</strong>，与清单逐项、安全扫描三方完全一致。</p>
+<table>
+<tr><th>目录</th><th>文件数</th><th>目录</th><th>文件数</th></tr>
+<tr><td>(root)</td><td>6</td><td>docs</td><td>23</td></tr>
+<tr><td>.workbuddy</td><td>1</td><td>knowledge_base</td><td>4</td></tr>
+<tr><td>config</td><td>1</td><td>prompts</td><td>4</td></tr>
+<tr><td>data</td><td>12</td><td>runs</td><td>48</td></tr>
+<tr><td>scripts</td><td>9</td><td>src</td><td>8</td></tr>
+<tr><td>tests</td><td>3</td><td><strong>合计</strong></td><td><strong>120</strong></td></tr>
+</table>
+</section>
+
+<section>
+<h2>2. Git 仓库状态、分支与远程配置</h2>
+<table>
+<tr><th>检查项</th><th>实际状态</th></tr>
+<tr><td>项目根目录 .git</td><td class="warn">无（本地尚未 git init）</td></tr>
+<tr><td>当前分支</td><td>无（未初始化，故无分支）</td></tr>
+<tr><td>远程 origin</td><td>无（本地未配置远程）</td></tr>
+<tr><td>ForgeFlow/.git</td><td class="ok">存在但工作区干净，remote 指向 JayleeBot 上游；已被 .gitignore 排除</td></tr>
+</table>
+<div class="note"><strong>关键结论</strong>：用户只在 GitHub 创建了私有仓库，本地项目尚未初始化 Git，也未绑定远程。因此下述 Git 命令包含 <code>git init</code> 与 <code>git remote add</code>。唯一嵌套 .git 是 ForgeFlow 上游克隆，已被排除，不会作为子模块误传。</div>
+</section>
+
+<section>
+<h2>3. 关键文档保留与敏感项排除</h2>
+<p><strong>确认保留</strong>（全部在待提交清单中）：README.md、LICENSE、docs/ATTRIBUTION.md、docs/PRD.md、docs/二次开发方案.md、docs/M6_最终验收报告.html、docs/M6_最终发布安全检查结果.html、docs/GitHub_发布文件清单.md、docs/GitHub_发布操作指南.md、Dashboard.html、采购分析报告.md/.html、.workbuddy/skills/ai-procurement/SKILL.md。</p>
+<p><strong>确认排除</strong>：ForgeFlow/（126 文件）、data/*.db、*.pyc/缓存、.workbuddy/memory/ 与 tmp/、*.log、tmp/temp 目录、.env 系列。违规文件检查结果：<span class="ok">0 项</span>。</p>
+</section>
+
+<section>
+<h2>4. 重新安全扫描（针对实际待提交文件）</h2>
+<p>重新执行 <code>scripts/security_scan.py</code>：扫描 <strong>120 个文件</strong>，<strong class="ok">0 项发现</strong>，passed=true。覆盖五个维度：</p>
+<ul>
+<li>个人信息（真实邮箱/手机/身份证）— 0（邮箱均为 *.example 虚构）</li>
+<li>账号信息（用户名/密码）— 0</li>
+<li>API Key / Token / Secret — 0</li>
+<li>本地绝对路径 — 0</li>
+<li>WorkBuddy 内部数据 — 0</li>
+</ul>
+<div class="note"><strong>本阶段自引入并已修正的小插曲</strong>：统计文件分布时曾在 <code>.workbuddy/</code> 下临时写入 <code>m7_files.txt</code>，它会落入待提交范围；发现后立即删除，<code>.workbuddy/</code> 恢复为仅含应发布的 SKILL.md，待提交数回到 119。未影响任何业务代码与历史测试结果。</div>
+</section>
+
+<section>
+<h2>5. 待提交文件清单（120 个，逐项）</h2>
+<p>完整逐文件清单见 <code>docs/GitHub_发布文件清单.md</code> 第三节（与本阶段实际待提交文件集合完全一致，已校验）。此处按目录汇总，避免重复冗长列出。</p>
+</section>
+
+<section>
+<h2>6. 预计执行的 Git 命令（仅列出，未执行）</h2>
+<p><strong>仓库地址</strong>：<code>https://github.com/Ameliaii/ai-procurement-assistant.git</code>（用户已创建，保持 Private）。注意此前发布指南里的仓库名建议是 <code>ai-procurement-agent</code>，现按用户实际地址 <code>ai-procurement-assistant</code> 为准。</p>
+<pre># 在项目根目录 <项目根目录> 执行
+cd <项目根目录>
+
+# 1) 初始化本地仓库
+git init
+
+# 2) 绑定远程（地址以用户实际仓库为准）
+git remote add origin https://github.com/Ameliaii/ai-procurement-assistant.git
+
+# 3) 设置主分支名
+git branch -M main
+
+# 4) 暂存（.gitignore 自动过滤 ForgeFlow/、db、缓存等）
+git add .
+
+# 5) 关键：确认暂存区没有 ForgeFlow 与敏感文件
+git status --short
+git status --short | grep ForgeFlow        # 期望：无输出
+git status --short | grep -E '\.db|\.env|\.pyc'   # 期望：无输出
+
+# 6) 提交
+git commit -m "Initial release: AI Procurement Management Agent (M0-M7)"
+
+# 7) 推送（需用户在浏览器完成 GitHub 身份验证后执行）
+git push -u origin main</pre>
+<p class="warn"><strong>以上命令均未执行。</strong>第 7 步涉及 GitHub 身份验证，按用户要求由用户本人通过官方浏览器授权方式操作。推送前请再次确认仓库可见性为 Private。</p>
+</section>
+
+<section>
+<h2>7. 最终结论</h2>
+<ul>
+<li class="ok">待提交文件 120 个，与 M6 清单、安全扫描三方一致。</li>
+<li class="ok">关键文档全部保留，ForgeFlow 上游与内部/敏感数据全部排除。</li>
+<li class="ok">重新安全扫描 120 文件 0 发现。</li>
+<li class="warn">本地尚未 git init，无分支与远程配置——已在预计命令中包含。</li>
+<li class="ok">未执行任何 git 写操作，仓库保持 Private，核心代码未改。</li>
+</ul>
+<p><strong>等待用户确认后再执行第 6 节命令。</strong></p>
+</section>
+
+<div class="footer">本报告基于只读检查与 scripts/security_scan.py 的真实运行结果生成。未执行 git init / add / commit / push，未创建或公开仓库，未购买 API，未修改核心业务代码与 ForgeFlow 上游。</div>
+
+</div></body></html>

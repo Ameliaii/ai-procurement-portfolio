@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>M4.1 阶段报告：验收与质量优化</title>
+<style>
+:root{--bg:#f7f8fa;--card:#fff;--ink:#1f2329;--muted:#646a73;--line:#e5e6eb;--accent:#2563eb;--soft:#eff4ff;--good:#0f9960;--bad:#d93026;--warn:#b8860b;--chip:#f2f3f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+.wrap{max-width:1080px;margin:0 auto;padding:30px 22px 60px}header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;padding:28px 32px;border-radius:16px;margin-bottom:22px}
+header h1{margin:0 0 8px;font-size:25px}header p{margin:4px 0;opacity:.93}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:18px}
+h2{font-size:19px;margin:0 0 12px;padding-bottom:9px;border-bottom:2px solid var(--soft)}h3{font-size:16px;margin:16px 0 6px}p{margin:8px 0}
+code{background:var(--chip);padding:1px 6px;border-radius:5px;font-size:13px;font-family:Consolas,monospace}
+pre{background:#f5f7fa;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}th{background:#f5f7fa;font-weight:600}
+.ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}.mid{color:var(--warn);font-weight:600}
+.note{background:#fffbe8;border:1px solid #f5d98a;border-radius:8px;padding:11px 13px;margin:11px 0}
+.muted{color:var(--muted);font-size:13px}ul,ol{margin:8px 0 8px 20px;padding:0}li{margin:5px 0}
+.ask{background:#eff4ff;border:1px solid #b5d4f4;border-radius:10px;padding:14px 16px}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style></head><body><div class="wrap">
+<header><h1>M4.1 阶段报告：验收与质量优化</h1>
+<p>项目：AI 智能采购管理与风险评估系统（AI Procurement Management Agent）</p>
+<p>状态：M4.1 完成；<strong>未进入 M5，未发布 GitHub，未安装依赖，未调用外部 API，未修改 ForgeFlow</strong></p>
+<p class="meta">日期：2026-12-15　工作空间：项目根目录</p></header>
+
+<section><h2>1. 每项修改：为什么、怎么做、怎么验证</h2>
+<table><tr><th>修改</th><th>为什么</th><th>如何实现</th><th>如何验证</th></tr>
+<tr><td>风险去重</td><td>AI 与 Python 都输出 R-09，且跨供应商合并，统计与扣分口径不一致</td><td>按「采购编号+供应商+风险类型」合并；跨供应商拆分；证据合并；同类只扣一次</td><td>风险 14 条、严重风险 6 条；单测检查合并证据与扣分不重复</td></tr>
+<tr><td>低价风险文案</td><td>「低于基准价格的30%」容易被误解为「只剩30%」</td><td>统一改为「比基准价格低超过30%」</td><td>单测检查文案包含新表述且不含旧表述</td></tr>
+<tr><td>原始证据</td><td>Dashboard 显示空对象，因为 M2 数据类未保存 AI 证据</td><td>从 M3 AI JSON 补回证据，带入比价结果、报告、Dashboard</td><td>三家证据均非空；Dashboard 显示原文片段、来源与关联风险</td></tr>
+<tr><td>审核一致性</td><td>报告曾显示空白待审核，而实际三处审核数据为 need_more_info</td><td>生成 audit_context.json，统一读取 JSON/SQLite/历史，展示当前与历史</td><td>三处一致；报告和 Dashboard 均显示 need_more_info 与审核人/时间</td></tr>
+<tr><td>独立抽取优化</td><td>v1 严格准确率 89.09%，6 个错误全是格式差异</td><td>Prompt v0.6 + normalize.py 确定性归一化；重新无标准答案抽取</td><td>第二轮严格准确率 100%，未改 golden、未删样本、未降阈值</td></tr>
+<tr><td>Dashboard 优化</td><td>金额图缺最低采购金额与预算，评分图只显示总分</td><td>三组金额柱 + 五维评分分图，蓝白风格无外部库</td><td>单测检查关键文字；人工打开 Dashboard 核对</td></tr>
+<tr><td>报告优化</td><td>风险缺应对建议，状态口径混淆</td><td>逐条列风险对象/证据/建议/人工复核；区分强制要求满足、待复核、可推荐</td><td>单测检查报告包含采购应对建议和当前审核结论</td></tr>
+</table></section>
+
+<section><h2>2. 风险与审核统一结果</h2>
+<p>风险统计口径：按采购编号 + 供应商 + 风险类型去重，证据合并，同类只扣一次分。当前共 <strong>14 条风险</strong>，其中 <strong>6 条严重风险</strong>（R-02、R-04、R-06、R-07、R-09，R-09 涉及两家）。R-09 已拆成东莞与宁波各一条，各自只扣一次。</p>
+<p>审核状态：JSON、SQLite、历史记录三处一致，当前结论 <code>need_more_info</code>，审核人「采购专员」，时间 <code>2027-06-06T10:00:00+08:00</code>，历史 2 条，模式 simulated。静态 HTML 不写 SQLite，页面已说明本地审核操作方式。</p></section>
+
+<section><h2>3. 独立抽取评测</h2>
+<p>v1 的 6 个错误全部是格式差异：规格要求空格/别名、原产国附加说明、付款条件尾部、关税条款前缀；没有语义错误。通过 Prompt v0.6 与确定性归一化，第二轮独立子代理在禁止读取标准答案、历史输出、评测结果的前提下重新抽取，严格准确率 <strong>55/55 = 100%</strong>。</p>
+<p class="muted">评测结果：<code>runs/independent_v2/eval_result.json</code>。没有修改 golden、删除样本或降低阈值。</p></section>
+
+<section><h2>4. 新增与更新文件</h2>
+<pre>src/procurement/normalize.py
+scripts/check_independent_normalized.py
+runs/independent_v2/*.json
+runs/m4/audit_context.json
+runs/m4/result.json（重算：风险去重 + 原始证据）
+runs/m4/report_draft.json（AI 重生成，含审核状态与风险建议）
+runs/m4/m4.1_failure_log.md
+tests/test_m4.py（新增 7 个 M4.1 测试）
+docs/PRD.md（v0.6）
+docs/M4.1_设计决策记录.md
+采购分析报告.md / 采购分析报告.html / Dashboard.html（更新）</pre></section>
+
+<section><h2>5. 测试结果</h2>
+<pre>python -m unittest discover -s tests -v   → Ran 25 tests OK
+python scripts/check_m3_results.py         → JSON 100%，字段准确率 100%，专项 3/3
+python scripts/check_independent_normalized.py → 独立归一化准确率 100%，passed=True</pre>
+<p>新增测试覆盖：风险按三键去重、重复扣分、R-02 文案、原始证据非空、审核一致性、Dashboard/报告关键内容、独立评测 >90%。真实失败与修复记录见 <code>runs/m4/m4.1_failure_log.md</code>。</p></section>
+
+<section><h2>6. 限制与面试讲解</h2>
+<p><strong>限制：</strong>仍是 Prompt 角色分工，不是独立多 Agent，也不是 Skill 全自动执行；审核仍是模拟流程；静态 Dashboard 不直接写 SQLite；独立评测的归一化依赖确定性规则，后续需继续扩充别名表。</p>
+<p><strong>采购管理：</strong>风险去重与扣分、证据追溯、人工复核。<strong>产品管理：</strong>质量优化、指标口径统一、Bad Case 分析。<strong>项目管理：</strong>阶段验收、失败记录、文档与代码同步。</p></section>
+
+<section><h2>7. 下一步</h2><div class="ask"><p>M5：9 类 Bad Case 全量测试与 GitHub 发布。M4.1 完成后暂停，等待你确认；不会自动发布 GitHub。</p></div></section>
+<div class="footer">M4.1 完成。所有操作仅在项目工作空间内；未安装依赖、未调用外部 API、未修改 ForgeFlow、未进入 M5。</div>
+</div></body></html>

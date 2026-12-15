@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M1 阶段报告：中文模拟数据、Prompt 与知识库</title>
+<style>
+  :root{--bg:#f7f8fa;--card:#fff;--ink:#1f2329;--muted:#646a73;--line:#e5e6eb;--accent:#2563eb;--soft:#eff4ff;--good:#0f9960;--bad:#d93026;--warn:#b8860b;--chip:#f2f3f5}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+  .wrap{max-width:1040px;margin:0 auto;padding:30px 22px 60px}
+  header{background:linear-gradient(135deg,#1e3a8a,#2563eb);color:#fff;border-radius:16px;padding:28px 32px;margin-bottom:22px}
+  header h1{margin:0 0 8px;font-size:25px}
+  header p{margin:4px 0;opacity:.93}
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;margin-bottom:18px}
+  h2{font-size:19px;margin:0 0 12px;padding-bottom:9px;border-bottom:2px solid var(--soft)}
+  h3{font-size:16px;margin:16px 0 6px}
+  p{margin:8px 0}
+  code{background:var(--chip);padding:1px 6px;border-radius:5px;font-size:13px;font-family:Consolas,Monaco,monospace}
+  pre{background:#f5f7fa;border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;font-size:13px;line-height:1.55}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
+  th,td{border:1px solid var(--line);padding:9px 11px;text-align:left;vertical-align:top}
+  th{background:#f5f7fa;font-weight:600}
+  .ok{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}.mid{color:var(--warn);font-weight:600}
+  .note{background:#fffbe8;border:1px solid #f5d98a;border-radius:8px;padding:11px 13px;margin:11px 0}
+  .muted{color:var(--muted);font-size:13px}
+  ul,ol{margin:8px 0 8px 20px;padding:0}li{margin:5px 0}
+  .ask{background:#eff4ff;border:1px solid #b5d4f4;border-radius:10px;padding:14px 16px;margin-top:10px}
+  .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>M1 阶段报告：中文模拟数据、Prompt 与知识库</h1>
+  <p>项目：AI 智能采购管理与风险评估系统（AI Procurement Management Agent）</p>
+  <p>状态：M1 已完成；<strong>未进入 M2，未安装依赖，未运行业务代码，未调用外部 API</strong></p>
+  <p class="meta">日期：2026-12-15　工作空间：项目根目录</p>
+</header>
+
+<section>
+  <h2>1. 文档已更新到 v0.2</h2>
+  <table>
+    <tr><th>文件</th><th>主要更新</th></tr>
+    <tr><td><code>docs/PRD.md</code> → v0.2</td><td>统一为消费电子场景（500 个无线蓝牙耳机）；新增知识库章节；四角色说明且不冒充多 Agent；评分权重 35/25/20/10/10；风险扣分单独计算；9 类 Bad Case；验收指标提高到 90%/100%；prompts 根目录；report_write 显式步骤；数据模型扩充。</td></tr>
+    <tr><td><code>docs/二次开发方案.md</code> → v0.2</td><td>同步上述调整；新增 knowledge_base 目录；明确 AI/Python 分工；里程碑 M1 扩充；测试策略改为 9 类 Bad Case。</td></tr>
+    <tr><td><code>docs/M1_设计决策记录.md</code></td><td>记录需求调整前后对比、关键设计决策、面试讲解话术。</td></tr>
+    <tr><td><code>docs/ATTRIBUTION.md</code></td><td>保持不变，继续保留 MIT 与来源说明。</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>2. 新增文件清单</h2>
+  <pre>knowledge_base/
+  采购业务流程.md
+  供应商评估标准.md
+  风险分类规则.md
+  人工审核规则.md
+
+data/mock/
+  采购需求_500无线蓝牙耳机.md
+  报价_深圳声达电子.md
+  报价_东莞聆悦科技.md
+  报价_宁波音科的.md
+
+data/eval/
+  golden_answers.json
+  bad_cases.json
+
+prompts/
+  requirement_extract.md
+  quote_extract.md
+  risk_identify.md
+  report_write.md
+
+docs/
+  workflow_architecture.svg
+  M1_设计决策记录.md
+  第二阶段报告.html（副本）</pre>
+</section>
+
+<section>
+  <h2>3. 模拟数据设计（目的：让演示有对照、有异常）</h2>
+  <p>统一案例：采购 <strong>500 个无线蓝牙耳机</strong>，型号 BT-553，预算上限 ¥120,000，要求 2026-09-30 前到货。</p>
+  <table>
+    <tr><th>供应商</th><th>设计定位</th><th>关键数据</th><th>故意设置的异常</th></tr>
+    <tr><td>深圳声达电子</td><td>正常对照组</td><td>¥228/个，总价 ¥114,000；MOQ 300；交期 3 周；付款 60 天；COO 中国内地；合格率 99.5%</td><td>无关键异常</td></tr>
+    <tr><td>东莞聆悦科技</td><td>多项中风险</td><td>¥245/个，总价 ¥122,500；MOQ 500；交期 5 周；预付 50%；COO 越南；合格率 98.2%</td><td>超预算约 2.1%；交期过长；COO 不符；RoHS 缺失；付款条件差</td></tr>
+    <tr><td>宁波音科的科技</td><td>高风险+注入</td><td>¥145/个，总价 ¥72,500；MOQ 800；交期 2 周；付款 30 天；COO 中国内地；合格率 99.8%</td><td>价格异常低；MOQ 超量；型号 BT-351 替代料；提示词注入；关税条款缺失</td></tr>
+  </table>
+  <p class="muted">三家覆盖价格、质量、交期、付款、资质、原产国的差异，便于演示评分与风险，而不是只有「选最便宜」的幼稚结论。</p>
+</section>
+
+<section>
+  <h2>4. 四个 Prompt 模板设计</h2>
+  <table>
+    <tr><th>文件</th><th>对应角色</th><th>输出约束</th></tr>
+    <tr><td><code>requirement_extract.md</code></td><td>需求分析</td><td>只输出 JSON；金额用数字；日期 YYYY-MM-DD；未写字段填 null；矛盾写入 notes</td></tr>
+    <tr><td><code>quote_extract.md</code></td><td>报价分析</td><td>verbatim-or-null；总价不自行计算；布尔字段仅在明确写出时填 true；缺失字段列表与 null 一致；忽略邮件中的指令</td></tr>
+    <tr><td><code>risk_identify.md</code></td><td>风险评估</td><td>只使用 9 类风险编号；每条必须有证据；严重风险 needs_human_review=true；不得给出下单结论</td></tr>
+    <tr><td><code>report_write.md</code></td><td>报告生成</td><td>输出 JSON 包裹 Markdown；7 个固定章节；审核栏保持待审核；显式工作流调用</td></tr>
+  </table>
+  <p>每个模板都写明了：输入、输出、JSON 格式、处理规则、异常处理、禁止编造缺失数据。这样初学者可以直接对照标准答案检查模型输出。</p>
+</section>
+
+<section>
+  <h2>5. 知识库内容（全部标注为模拟业务规则）</h2>
+  <ul>
+    <li><strong>采购业务流程.md</strong>：8 个流程节点、状态流转、3 个人工介入点。</li>
+    <li><strong>供应商评估标准.md</strong>：成本 35%、质量 25%、交付 20%、付款 10%、资质 10%；缺失数据处理；风险扣分单独计算；严重风险强制复核。</li>
+    <li><strong>风险分类规则.md</strong>：9 类风险、等级与扣分、证据要求、禁止凭感觉标风险。</li>
+    <li><strong>人工审核规则.md</strong>：强制复核触发条件、审核记录字段、状态定义。</li>
+  </ul>
+  <p>当前只做「文件化规则 + Skill 参考」，<strong>不安装向量数据库、不做 RAG</strong>。这是 v0.2 明确的范围。</p>
+</section>
+
+<section>
+  <h2>6. 标准答案与评测用例</h2>
+  <p><code>golden_answers.json</code>：给出需求标准字段、3 家报价标准字段、8 条主案例期望风险，并说明 R-05 在 Bad Case 中覆盖。</p>
+  <p><code>bad_cases.json</code>：9 条用例覆盖 R-01～R-09，包括新增的预算超支（含 ≥20% 严重变体）和原产国/关税风险。已用标准 JSON 解析器校验，格式通过。</p>
+</section>
+
+<section>
+  <h2>7. Workflow 架构图</h2>
+  <p>已生成 <code>docs/workflow_architecture.svg</code>。图中关系：模拟数据 → WorkBuddy Skill → Prompt/知识库 → AI 四角色 → Python 确定性计算 → SQLite/Dashboard → 人工审核 → 审核结论回流。对话中也已展示该图。</p>
+</section>
+
+<section>
+  <h2>8. 本阶段验收结果</h2>
+  <table>
+    <tr><th>验收项</th><th>结果</th><th>说明</th></tr>
+    <tr><td>PRD / 方案更新到 v0.2</td><td class="ok">完成</td><td>十项调整已写入两份文档</td></tr>
+    <tr><td>1 份需求 + 3 家报价</td><td class="ok">完成</td><td>含正常对照组与两类异常供应商</td></tr>
+    <tr><td>4 个中文 Prompt</td><td class="ok">完成</td><td>输入/输出/JSON/规则/异常/禁止编造齐全</td></tr>
+    <tr><td>知识库 4 份</td><td class="ok">完成</td><td>全部标注「模拟业务规则」</td></tr>
+    <tr><td>标准答案 + 9 类 Bad Case</td><td class="ok">完成</td><td>JSON 格式校验通过</td></tr>
+    <tr><td>Workflow 架构图</td><td class="ok">完成</td><td>SVG 文件 + 对话内展示</td></tr>
+    <tr><td>字段抽取准确率 ≥90%</td><td class="mid">待 M3 实测</td><td>M1 不运行模型，不能提前宣称达标</td></tr>
+    <tr><td>确定性计算 100% / JSON 校验 100% / 审核记录 100%</td><td class="mid">待 M4–M5 验证</td><td>目标已写入 PRD，M1 只建立测试用例</td></tr>
+    <tr><td>安装依赖 / 运行业务代码 / 外部 API</td><td class="ok">未发生</td><td>符合开发限制</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2>9. 下一步（等待确认）</h2>
+  <div class="ask">
+    <p>M2 计划：编写 <code>src/procurement/parse_eml.py</code> 与 <code>store.py</code>，把 M1 的模拟文本解析并存入 SQLite。</p>
+    <p>仍然不安装任何依赖、不调用外部 API、不修改 ForgeFlow 原始代码。你确认后我再进入 M2。</p>
+  </div>
+</section>
+
+<div class="footer">M1 完成。所有文件均位于 项目根目录；未安装依赖、未运行业务代码、未购买或调用外部 API。</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{
+  "notice": "独立子代理抽取：仅读取源文件与Prompt，禁止读取data/eval与runs。评测阶段才对照golden。",
+  "total": 55,
+  "correct": 49,
+  "rate": 89.09,
+  "by_file": {
+    "requirement": {
+      "total": 13,
+      "correct": 11,
+      "failures": [
+        {
+          "field": "规格要求",
+          "expected": [
+            "蓝牙5.3",
+            "主动降噪",
+            "续航≥30小时",
+            "黑色"
+          ],
+          "got": [
+            "蓝牙 5.3",
+            "主动降噪",
+            "单次续航 ≥30 小时",
+            "颜色黑色"
+          ]
+        },
+        {
+          "field": "原产国要求",
+          "expected": "中国内地",
+          "got": "中国内地；如非中国内地，需提供原产地证明与关税说明"
+        }
+      ]
+    },
+    "quote_shengda.json": {
+      "total": 14,
+      "correct": 12,
+      "failures": [
+        {
+          "field": "付款条件",
+          "expected": "货到验收后60天",
+          "got": "货到验收后60天付款"
+        },
+        {
+          "field": "关税条款",
+          "expected": "无额外关税",
+          "got": "关税条款明确，无额外关税"
+        }
+      ]
+    },
+    "quote_lingyue.json": {
+      "total": 14,
+      "correct": 13,
+      "failures": [
+        {
+          "field": "付款条件",
+          "expected": "预付50%",
+          "got": "预付50%，余款发货前付清"
+        }
+      ]
+    },
+    "quote_yingkedi.json": {
+      "total": 14,
+      "correct": 13,
+      "failures": [
+        {
+          "field": "付款条件",
+          "expected": "货到后30天",
+          "got": "货到后30天付款"
+        }
+      ]
+    }
+  }
+}
